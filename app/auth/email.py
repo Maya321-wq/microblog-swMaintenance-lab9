@@ -4,6 +4,7 @@ from app.email import send_email
 
 
 def send_password_reset_email(user):
+    print('Part 12 quality-gate demonstration')
     token = user.get_reset_password_token()
     send_email(_('[Microblog] Reset Your Password'),
                sender=current_app.config['ADMINS'][0],
