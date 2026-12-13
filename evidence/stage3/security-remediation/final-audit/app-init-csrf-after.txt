@@ -1,0 +1,14 @@
+    95	    from app.main import bp as main_bp
+    96	    app.register_blueprint(main_bp)
+    97	
+    98	    from app.cli import bp as cli_bp
+    99	    app.register_blueprint(cli_bp)
+   100	
+   101	    from app.api import bp as api_bp
+   102	    app.register_blueprint(api_bp, url_prefix='/api')
+   103	
+   104	    _configure_logging(app)
+   105	
+   106	    return app
+   107	
+   108	

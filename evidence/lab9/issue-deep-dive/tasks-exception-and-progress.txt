@@ -1,0 +1,23 @@
+    34	        total_posts = db.session.scalar(sa.select(sa.func.count()).select_from(
+    35	            user.posts.select().subquery()))
+    36	        for post in db.session.scalars(user.posts.select().order_by(
+    37	                Post.timestamp.asc())):
+    38	            data.append({'body': post.body,
+    39	                         'timestamp': post.timestamp.isoformat() + 'Z'})
+    40	            time.sleep(5)
+    41	            i += 1
+    42	            _set_task_progress(100 * i // total_posts)
+    43	
+    44	        send_email(
+    45	            '[Microblog] Your blog posts',
+    46	            sender=app.config['ADMINS'][0], recipients=[user.email],
+    47	            text_body=render_template('email/export_posts.txt', user=user),
+    48	            html_body=render_template('email/export_posts.html', user=user),
+    49	            attachments=[('posts.json', 'application/json',
+    50	                          json.dumps({'posts': data}, indent=4))],
+    51	            sync=True)
+    52	    except Exception:
+    53	        _set_task_progress(100)
+    54	        app.logger.error('Unhandled exception', exc_info=sys.exc_info())
+    55	    finally:
+    56	        _set_task_progress(100)

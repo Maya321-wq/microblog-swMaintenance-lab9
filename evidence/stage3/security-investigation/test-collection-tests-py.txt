@@ -1,0 +1,6 @@
+tests.py::UserModelCase::test_avatar
+tests.py::UserModelCase::test_follow
+tests.py::UserModelCase::test_follow_posts
+tests.py::UserModelCase::test_password_hashing
+
+4 tests collected in 0.80s

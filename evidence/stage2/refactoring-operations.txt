@@ -1,0 +1,17 @@
+Stage 2 refactoring operations
+
+1. Extract method: moved production mail and application logging setup from
+   create_app into _configure_logging(app). Purpose: isolate one responsibility
+   and reduce create_app's branching and indentation.
+2. Extract variable: assigned app.config['ELASTICSEARCH_URL'] to
+   elasticsearch_url before constructing the Elasticsearch client. Purpose:
+   make the conditional configuration value explicit and avoid repeating a
+   long lookup.
+3. Rename symbols: renamed local auth and secure variables to
+   mail_credentials and mail_security. Purpose: describe their actual mail
+   configuration roles and avoid ambiguous names.
+4. Improve docstrings: documented _configure_logging and create_app. Purpose:
+   clarify the responsibilities of the extracted helper and public factory.
+
+All changes preserve the existing public create_app(config_class=Config)
+interface and the original configuration branches.

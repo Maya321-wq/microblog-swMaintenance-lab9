@@ -1,0 +1,244 @@
+diff --git a/app/__init__.py b/app/__init__.py
+index afcb6a5..d5d43de 100644
+--- a/app/__init__.py
++++ b/app/__init__.py
+@@ -28,7 +28,46 @@ moment = Moment()
+ babel = Babel()
+ 
+ 
++def _configure_logging(app):
++    """Configure mail and application logging for a production app."""
++    if app.debug or app.testing:
++        return
++
++    if app.config['MAIL_SERVER']:
++        mail_credentials = None
++        if app.config['MAIL_USERNAME'] or app.config['MAIL_PASSWORD']:
++            mail_credentials = (app.config['MAIL_USERNAME'],
++                                app.config['MAIL_PASSWORD'])
++        mail_security = () if app.config['MAIL_USE_TLS'] else None
++        mail_handler = SMTPHandler(
++            mailhost=(app.config['MAIL_SERVER'], app.config['MAIL_PORT']),
++            fromaddr='no-reply@' + app.config['MAIL_SERVER'],
++            toaddrs=app.config['ADMINS'], subject='Microblog Failure',
++            credentials=mail_credentials, secure=mail_security)
++        mail_handler.setLevel(logging.ERROR)
++        app.logger.addHandler(mail_handler)
++
++    if app.config['LOG_TO_STDOUT']:
++        stream_handler = logging.StreamHandler()
++        stream_handler.setLevel(logging.INFO)
++        app.logger.addHandler(stream_handler)
++    else:
++        if not os.path.exists('logs'):
++            os.mkdir('logs')
++        file_handler = RotatingFileHandler('logs/microblog.log',
++                                           maxBytes=10240, backupCount=10)
++        file_handler.setFormatter(logging.Formatter(
++            '%(asctime)s %(levelname)s: %(message)s '
++            '[in %(pathname)s:%(lineno)d]'))
++        file_handler.setLevel(logging.INFO)
++        app.logger.addHandler(file_handler)
++
++    app.logger.setLevel(logging.INFO)
++    app.logger.info('Microblog startup')
++
++
+ def create_app(config_class=Config):
++    """Create and configure the Flask application instance."""
+     app = Flask(__name__)
+     app.config.from_object(config_class)
+ 
+@@ -38,8 +77,9 @@ def create_app(config_class=Config):
+     mail.init_app(app)
+     moment.init_app(app)
+     babel.init_app(app, locale_selector=get_locale)
+-    app.elasticsearch = Elasticsearch([app.config['ELASTICSEARCH_URL']]) \
+-        if app.config['ELASTICSEARCH_URL'] else None
++    elasticsearch_url = app.config['ELASTICSEARCH_URL']
++    app.elasticsearch = Elasticsearch([elasticsearch_url]) \
++        if elasticsearch_url else None
+     app.redis = Redis.from_url(app.config['REDIS_URL'])
+     app.task_queue = rq.Queue('microblog-tasks', connection=app.redis)
+ 
+@@ -58,40 +98,7 @@ def create_app(config_class=Config):
+     from app.api import bp as api_bp
+     app.register_blueprint(api_bp, url_prefix='/api')
+ 
+-    if not app.debug and not app.testing:
+-        if app.config['MAIL_SERVER']:
+-            auth = None
+-            if app.config['MAIL_USERNAME'] or app.config['MAIL_PASSWORD']:
+-                auth = (app.config['MAIL_USERNAME'],
+-                        app.config['MAIL_PASSWORD'])
+-            secure = None
+-            if app.config['MAIL_USE_TLS']:
+-                secure = ()
+-            mail_handler = SMTPHandler(
+-                mailhost=(app.config['MAIL_SERVER'], app.config['MAIL_PORT']),
+-                fromaddr='no-reply@' + app.config['MAIL_SERVER'],
+-                toaddrs=app.config['ADMINS'], subject='Microblog Failure',
+-                credentials=auth, secure=secure)
+-            mail_handler.setLevel(logging.ERROR)
+-            app.logger.addHandler(mail_handler)
+-
+-        if app.config['LOG_TO_STDOUT']:
+-            stream_handler = logging.StreamHandler()
+-            stream_handler.setLevel(logging.INFO)
+-            app.logger.addHandler(stream_handler)
+-        else:
+-            if not os.path.exists('logs'):
+-                os.mkdir('logs')
+-            file_handler = RotatingFileHandler('logs/microblog.log',
+-                                               maxBytes=10240, backupCount=10)
+-            file_handler.setFormatter(logging.Formatter(
+-                '%(asctime)s %(levelname)s: %(message)s '
+-                '[in %(pathname)s:%(lineno)d]'))
+-            file_handler.setLevel(logging.INFO)
+-            app.logger.addHandler(file_handler)
+-
+-        app.logger.setLevel(logging.INFO)
+-        app.logger.info('Microblog startup')
++    _configure_logging(app)
+ 
+     return app
+ 
+diff --git a/app/cli.py b/app/cli.py
+index 25e2a27..2af0eda 100644
+--- a/app/cli.py
++++ b/app/cli.py
+@@ -33,8 +33,8 @@ def update():
+     os.remove('messages.pot')
+ 
+ 
+-@translate.command()
+-def compile():
++@translate.command('compile')
++def compile_translations():
+     """Compile all languages."""
+     if os.system('pybabel compile -d app/translations'):
+         raise RuntimeError('compile command failed')
+diff --git a/app/main/forms.py b/app/main/forms.py
+index 132a299..cc0d418 100644
+--- a/app/main/forms.py
++++ b/app/main/forms.py
+@@ -44,7 +44,7 @@ class SearchForm(FlaskForm):
+             kwargs['formdata'] = request.args
+         if 'meta' not in kwargs:
+             kwargs['meta'] = {'csrf': False}
+-        super(SearchForm, self).__init__(*args, **kwargs)
++        super().__init__(*args, **kwargs)
+ 
+ 
+ class MessageForm(FlaskForm):
+diff --git a/app/models.py b/app/models.py
+index db447d8..864cd93 100644
+--- a/app/models.py
++++ b/app/models.py
+@@ -23,8 +23,8 @@ class SearchableMixin:
+         if total == 0:
+             return [], 0
+         when = []
+-        for i in range(len(ids)):
+-            when.append((ids[i], i))
++        for index, object_id in enumerate(ids):
++            when.append((object_id, index))
+         query = sa.select(cls).where(cls.id.in_(ids)).order_by(
+             db.case(*when, value=cls.id))
+         return db.session.scalars(query), total
+@@ -129,7 +129,7 @@ class User(PaginatedAPIMixin, UserMixin, db.Model):
+     tasks: so.WriteOnlyMapped['Task'] = so.relationship(back_populates='user')
+ 
+     def __repr__(self):
+-        return '<User {}>'.format(self.username)
++        return f'<User {self.username}>'
+ 
+     def set_password(self, password):
+         self.password_hash = generate_password_hash(password)
+@@ -164,15 +164,15 @@ class User(PaginatedAPIMixin, UserMixin, db.Model):
+         return db.session.scalar(query)
+ 
+     def following_posts(self):
+-        Author = so.aliased(User)
+-        Follower = so.aliased(User)
++        author_alias = so.aliased(User)
++        follower_alias = so.aliased(User)
+         return (
+             sa.select(Post)
+-            .join(Post.author.of_type(Author))
+-            .join(Author.followers.of_type(Follower), isouter=True)
++            .join(Post.author.of_type(author_alias))
++            .join(author_alias.followers.of_type(follower_alias), isouter=True)
+             .where(sa.or_(
+-                Follower.id == self.id,
+-                Author.id == self.id,
++                follower_alias.id == self.id,
++                author_alias.id == self.id,
+             ))
+             .group_by(Post)
+             .order_by(Post.timestamp.desc())
+@@ -186,11 +186,11 @@ class User(PaginatedAPIMixin, UserMixin, db.Model):
+     @staticmethod
+     def verify_reset_password_token(token):
+         try:
+-            id = jwt.decode(token, current_app.config['SECRET_KEY'],
+-                            algorithms=['HS256'])['reset_password']
++            user_id = jwt.decode(token, current_app.config['SECRET_KEY'],
++                                 algorithms=['HS256'])['reset_password']
+         except Exception:
+             return
+-        return db.session.get(User, id)
++        return db.session.get(User, user_id)
+ 
+     def unread_message_count(self):
+         last_read_time = self.last_message_read_time or datetime(1900, 1, 1)
+@@ -215,12 +215,12 @@ class User(PaginatedAPIMixin, UserMixin, db.Model):
+         return task
+ 
+     def get_tasks_in_progress(self):
+-        query = self.tasks.select().where(Task.complete == False)
++        query = self.tasks.select().where(Task.complete.is_(False))
+         return db.session.scalars(query)
+ 
+     def get_task_in_progress(self, name):
+         query = self.tasks.select().where(Task.name == name,
+-                                          Task.complete == False)
++                                          Task.complete.is_(False))
+         return db.session.scalar(query)
+ 
+     def posts_count(self):
+@@ -297,7 +297,7 @@ class Post(SearchableMixin, db.Model):
+     author: so.Mapped[User] = so.relationship(back_populates='posts')
+ 
+     def __repr__(self):
+-        return '<Post {}>'.format(self.body)
++        return f'<Post {self.body}>'
+ 
+ 
+ class Message(db.Model):
+@@ -318,7 +318,7 @@ class Message(db.Model):
+         back_populates='messages_received')
+ 
+     def __repr__(self):
+-        return '<Message {}>'.format(self.body)
++        return f'<Message {self.body}>'
+ 
+ 
+ class Notification(db.Model):
+diff --git a/app/translate.py b/app/translate.py
+index b51a17a..1ac436a 100644
+--- a/app/translate.py
++++ b/app/translate.py
+@@ -13,9 +13,9 @@ def translate(text, source_language, dest_language):
+     }
+     r = requests.post(
+         'https://api.cognitive.microsofttranslator.com'
+-        '/translate?api-version=3.0&from={}&to={}'.format(
+-            source_language, dest_language), headers=auth, json=[
+-                {'Text': text}])
++        f'/translate?api-version=3.0&from={source_language}'
++        f'&to={dest_language}', headers=auth, json=[{'Text': text}],
++        timeout=10)
+     if r.status_code != 200:
+         return _('Error: the translation service failed.')
+     return r.json()[0]['translations'][0]['text']

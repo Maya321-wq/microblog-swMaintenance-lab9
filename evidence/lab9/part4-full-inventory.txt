@@ -1,0 +1,14 @@
+Full-scope inventory analyzed: 53 files.
+Included app/**/*.py, app/templates/**/*.html, migrations/**/*.py,
+tests.py, config.py, microblog.py, Dockerfile, and Jenkinsfile when present.
+No Jenkinsfile or JavaScript source file exists in this checkout.
+
+Live IDE Problems result after the prior S4790 suppression:
+- app/api/users.py:46, S4502 correlation, security warning: CSRF exemption.
+- app/api/users.py:66, S4502 correlation, security warning: CSRF exemption.
+- app/api/tokens.py:7, S4502 correlation, security warning: CSRF exemption.
+- app/api/tokens.py:16, S4502 correlation, security warning: CSRF exemption.
+- No other Problems were returned for the 53 files.
+
+The provider payload does not expose type/severity/rule IDs. Rule and severity
+correlations use the supplied lab findings; no unreturned issues were inferred.

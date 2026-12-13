@@ -1,0 +1,18 @@
+Stage 3 fix descriptions
+
+Group 1 — app/models.py
+- Replaced range(len(ids)) with enumerate(ids).
+- Converted three __repr__ format calls to f-strings.
+- Renamed Author/Follower aliases to author_alias/follower_alias.
+- Renamed the reset-token local id to user_id.
+- Replaced SQLAlchemy boolean == False predicates with .is_(False).
+
+Group 2 — app/translate.py, app/cli.py, app/main/forms.py
+- Added timeout=10 to the Microsoft Translator HTTP request.
+- Converted the translation URL formatting to f-strings.
+- Renamed compile to compile_translations and explicitly retained the CLI
+  command name 'compile'.
+- Replaced super(SearchForm, self) with super().
+
+The changes are limited to analyzer-backed readability, reliability, and
+correctness improvements. No analyzer rule was suppressed.

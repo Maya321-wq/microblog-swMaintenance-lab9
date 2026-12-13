@@ -1,0 +1,9 @@
+    80	    moment.init_app(app)
+    81	    babel.init_app(app, locale_selector=get_locale)
+    82	    csrf.init_app(app)
+    83	    elasticsearch_url = app.config['ELASTICSEARCH_URL']
+    84	    app.elasticsearch = Elasticsearch([elasticsearch_url]) \
+    85	        if elasticsearch_url else None
+    86	    app.redis = Redis.from_url(app.config['REDIS_URL'])
+    87	    app.task_queue = rq.Queue('microblog-tasks', connection=app.redis)
+    88	

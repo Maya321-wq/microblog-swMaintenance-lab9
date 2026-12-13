@@ -1,6 +1,9 @@
 #!/usr/bin/env python
 from datetime import datetime, timezone, timedelta
+from base64 import b64encode
+import re
 import unittest
+from unittest.mock import patch
 from app import create_app, db
 from app.models import User, Post
 from config import Config
@@ -100,6 +103,117 @@ class UserModelCase(unittest.TestCase):
         self.assertEqual(f2, [p2, p3])
         self.assertEqual(f3, [p3, p4])
         self.assertEqual(f4, [p4])
+
+
+class SecurityRouteCase(unittest.TestCase):
+    def setUp(self):
+        self.app = create_app(TestConfig)
+        self.app_context = self.app.app_context()
+        self.app_context.push()
+        db.create_all()
+        user = User(username='susan', email='susan@example.com')
+        user.set_password('cat')
+        db.session.add(user)
+        db.session.commit()
+        self.client = self.app.test_client()
+
+    def tearDown(self):
+        db.session.remove()
+        db.drop_all()
+        self.app_context.pop()
+
+    def _login(self):
+        response = self.client.get('/auth/login')
+        csrf_token = re.search(
+            r'name="csrf_token" type="hidden" value="([^"]+)"',
+            response.text).group(1)
+        response = self.client.post('/auth/login', data={
+            'username': 'susan',
+            'password': 'cat',
+            'csrf_token': csrf_token,
+        })
+        self.assertEqual(response.status_code, 302)
+        return csrf_token
+
+    def test_browser_post_without_csrf_token_is_rejected(self):
+        self._login()
+        response = self.client.post('/edit_profile', data={
+            'username': 'susan',
+            'about_me': 'updated',
+        })
+        self.assertEqual(response.status_code, 400)
+
+    def test_browser_post_with_csrf_token_succeeds(self):
+        csrf_token = self._login()
+        response = self.client.post('/edit_profile', data={
+            'username': 'susan',
+            'about_me': 'updated',
+            'csrf_token': csrf_token,
+        })
+        self.assertEqual(response.status_code, 302)
+
+    def test_search_get_does_not_require_csrf_token(self):
+        self._login()
+        response = self.client.get('/search?q=microblog')
+        self.assertEqual(response.status_code, 200)
+
+    @patch('app.main.routes.translate', return_value='Hola')
+    def test_translation_requires_and_accepts_csrf_token(self, translate_mock):
+        csrf_token = self._login()
+        data = {
+            'text': 'Hello',
+            'source_language': 'en',
+            'dest_language': 'es',
+        }
+        rejected = self.client.post('/translate', json=data)
+        self.assertEqual(rejected.status_code, 400)
+        accepted = self.client.post('/translate', json=data,
+                                    headers={'X-CSRFToken': csrf_token})
+        self.assertEqual(accepted.status_code, 200)
+        self.assertEqual(accepted.json, {'text': 'Hola'})
+        translate_mock.assert_called_once_with('Hello', 'en', 'es')
+
+    def test_api_user_creation_remains_stateless(self):
+        response = self.client.post('/api/users', json={
+            'username': 'mary',
+            'email': 'mary@example.com',
+            'password': 'cat',
+        })
+        self.assertEqual(response.status_code, 201)
+
+    def test_token_authenticated_api_remains_available(self):
+        credentials = b64encode(b'susan:cat').decode('ascii')
+        response = self.client.post('/api/tokens', headers={
+            'Authorization': f'Basic {credentials}',
+        })
+        self.assertEqual(response.status_code, 200)
+        token = response.json['token']
+        response = self.client.get('/api/users/1', headers={
+            'Authorization': f'Bearer {token}',
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json['username'], 'susan')
+
+    def test_get_logout_is_not_accepted(self):
+        self._login()
+        response = self.client.get('/auth/logout')
+        self.assertEqual(response.status_code, 405)
+        self.assertEqual(self.client.get('/auth/login').status_code, 302)
+
+    def test_logout_without_csrf_token_is_rejected(self):
+        self._login()
+        response = self.client.post('/auth/logout')
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.client.get('/auth/login').status_code, 302)
+
+    def test_logout_with_csrf_token_ends_session(self):
+        csrf_token = self._login()
+        response = self.client.post('/auth/logout', data={
+            'csrf_token': csrf_token,
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.location, '/index')
+        self.assertEqual(self.client.get('/auth/login').status_code, 200)
 
 
 if __name__ == '__main__':

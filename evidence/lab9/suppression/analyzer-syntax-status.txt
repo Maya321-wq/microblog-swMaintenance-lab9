@@ -1,0 +1,5 @@
+Suppression syntax status
+
+No analyzer version or Python-specific project settings schema was exposed by
+the available IDE Problems integration. No narrow suppression syntax could be
+verified. No NOSONAR or other suppression comment was added.

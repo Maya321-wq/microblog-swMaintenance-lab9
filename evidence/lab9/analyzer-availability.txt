@@ -1,0 +1,16 @@
+Analyzer/tool availability
+
+Available through the agent's IDE Problems integration:
+- Repository-wide Python Problems query returned findings in app/models.py,
+  app/api/users.py, and app/api/tokens.py.
+- The integration output did not expose the extension name/version, rule IDs,
+  or severities in its returned payload. The supplied SonarQube for IDE
+  findings provide the S4502 and S4790 IDs/severities used in the reports.
+
+Unavailable in the shell environment:
+- VS Code/code-insiders CLI executable (wrapper reports not installed).
+- sonar-scanner CLI.
+- standalone sonar CLI.
+- discoverable SonarLint/SonarQube extension metadata or project binding.
+
+No analyzer or heavyweight infrastructure was installed.

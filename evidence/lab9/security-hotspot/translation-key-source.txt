@@ -1,0 +1,13 @@
+     6	def translate(text, source_language, dest_language):
+     7	    if 'MS_TRANSLATOR_KEY' not in current_app.config or \
+     8	            not current_app.config['MS_TRANSLATOR_KEY']:
+     9	        return _('Error: the translation service is not configured.')
+    10	    auth = {
+    11	        'Ocp-Apim-Subscription-Key': current_app.config['MS_TRANSLATOR_KEY'],
+    12	        'Ocp-Apim-Subscription-Region': 'westus'
+    13	    }
+    14	    r = requests.post(
+    15	        'https://api.cognitive.microsofttranslator.com'
+    16	        f'/translate?api-version=3.0&from={source_language}'
+    17	        f'&to={dest_language}', headers=auth, json=[{'Text': text}],
+    18	        timeout=10)

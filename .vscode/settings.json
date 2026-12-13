@@ -1,0 +1,56 @@
+{
+    "sonarlint.rules": {
+        "python:S3776": {
+            "level": "on",
+            "parameters": {
+                "threshold": "8"
+            }
+        },
+        "python:S106": {
+            "level": "on"
+        },
+        "python:S4502": {
+            "level": "on"
+        },
+        "python:S4790": {
+            "level": "on"
+        },
+        "python:S1135": {
+            "level": "on"
+        },
+        "python:S125": {
+            "level": "on"
+        },
+        "python:S107": {
+            "level": "on"
+        },
+        "python:S100": {
+            "level": "on"
+        },
+        "python:S116": {
+            "level": "on"
+        },
+        "python:S117": {
+            "level": "on"
+        },
+        "python:S1481": {
+            "level": "on"
+        },
+        "python:S1172": {
+            "level": "on"
+        },
+        "python:S5754": {
+            "level": "on"
+        },
+        "python:S1066": {
+            "level": "on"
+        },
+        "python:S1192": {
+            "level": "on"
+        }
+    },
+    "sonarlint.connectedMode.project": {
+        "connectionId": "local-sonarqube",
+        "projectKey": "microblog"
+    }
+}

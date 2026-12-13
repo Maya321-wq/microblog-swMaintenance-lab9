@@ -1,0 +1,159 @@
+{
+    "profiles": [
+        {
+            "key": "c92eef8c-1c27-4a44-bd53-338a20aae858",
+            "name": "Sonar way core",
+            "language": "py",
+            "languageName": "Python",
+            "isInherited": false,
+            "isDefault": true,
+            "activeRuleCount": 235,
+            "activeDeprecatedRuleCount": 0,
+            "rulesUpdatedAt": "2026-12-13T18:26:40+0000",
+            "lastUsed": "2026-12-13T18:54:49+0000",
+            "isBuiltIn": true,
+            "actions": {
+                "edit": false,
+                "setAsDefault": false,
+                "copy": false,
+                "associateProjects": false,
+                "delete": false
+            }
+        },
+        {
+            "key": "e2936830-5ad5-4fd5-9c39-41f372b096c6",
+            "name": "Sonar way extended",
+            "language": "py",
+            "languageName": "Python",
+            "isInherited": false,
+            "isDefault": false,
+            "activeRuleCount": 268,
+            "activeDeprecatedRuleCount": 0,
+            "projectCount": 0,
+            "rulesUpdatedAt": "2026-12-13T18:26:40+0000",
+            "isBuiltIn": true,
+            "actions": {
+                "edit": false,
+                "setAsDefault": false,
+                "copy": false,
+                "associateProjects": false,
+                "delete": false
+            }
+        },
+        {
+            "key": "28cbeb6c-1104-439e-a75f-a89805ce8e32",
+            "name": "Sonar way comprehensive",
+            "language": "py",
+            "languageName": "Python",
+            "isInherited": false,
+            "isDefault": false,
+            "activeRuleCount": 409,
+            "activeDeprecatedRuleCount": 0,
+            "projectCount": 0,
+            "rulesUpdatedAt": "2026-12-13T18:26:40+0000",
+            "isBuiltIn": true,
+            "actions": {
+                "edit": false,
+                "setAsDefault": false,
+                "copy": false,
+                "associateProjects": false,
+                "delete": false
+            }
+        },
+        {
+            "key": "d913c002-a05d-43a1-9212-01d6549ea640",
+            "name": "Sonar agentic AI",
+            "language": "py",
+            "languageName": "Python",
+            "isInherited": false,
+            "isDefault": false,
+            "activeRuleCount": 306,
+            "activeDeprecatedRuleCount": 0,
+            "projectCount": 0,
+            "rulesUpdatedAt": "2026-12-13T18:26:40+0000",
+            "isBuiltIn": true,
+            "actions": {
+                "edit": false,
+                "setAsDefault": false,
+                "copy": false,
+                "associateProjects": false,
+                "delete": false
+            }
+        }
+    ],
+    "actions": {
+        "create": false
+    }
+}
+{
+    "rule": {
+        "key": "python:S4502",
+        "repo": "python",
+        "name": "CSRF protections should not be disabled",
+        "createdAt": "2026-12-13T18:26:32+0000",
+        "severity": "CRITICAL",
+        "status": "READY",
+        "isTemplate": false,
+        "tags": [],
+        "sysTags": [
+            "cwe",
+            "django",
+            "flask",
+            "former-hotspot"
+        ],
+        "lang": "py",
+        "langName": "Python",
+        "params": [],
+        "defaultDebtRemFnType": "CONSTANT_ISSUE",
+        "debtRemFnType": "CONSTANT_ISSUE",
+        "type": "VULNERABILITY",
+        "defaultRemFnType": "CONSTANT_ISSUE",
+        "defaultRemFnBaseEffort": "5min",
+        "remFnType": "CONSTANT_ISSUE",
+        "remFnBaseEffort": "5min",
+        "remFnOverloaded": false,
+        "scope": "MAIN",
+        "isExternal": false,
+        "descriptionSections": [
+            {
+                "key": "how_to_fix",
+                "content": "<p>Enable <code>django.middleware.csrf.CsrfViewMiddleware</code> in settings and do not exempt views from CSRF protection unless strictly\nnecessary.</p>\n\n<p>Disabling or bypassing CSRF protection allows an authenticated user\u2019s browser to execute state-changing requests the user did not intend.</p>\n<h4>Noncompliant code example</h4>\n<p><code>django.middleware.csrf.CsrfViewMiddleware</code> is not used in the <a href=\"https://docs.djangoproject.com/en/3.0/topics/settings/\">Django\nsettings</a>:</p>\n<pre data-diff-id=\"1\" data-diff-type=\"noncompliant\">\nMIDDLEWARE = [\n    'django.middleware.security.SecurityMiddleware',\n    'django.contrib.sessions.middleware.SessionMiddleware',\n    'django.middleware.common.CommonMiddleware',\n    'django.contrib.auth.middleware.AuthenticationMiddleware',\n    'django.contrib.messages.middleware.MessageMiddleware',\n    'django.middleware.clickjacking.XFrameOptionsMiddleware',\n] # Noncompliant: django.middleware.csrf.CsrfViewMiddleware is missing\n</pre>\n<p>The CSRF protection is disabled on a view:</p>\n<pre data-diff-id=\"2\" data-diff-type=\"noncompliant\">\n@csrf_exempt # Noncompliant\ndef example(request):\n    return HttpResponse(\"default\")\n</pre>\n<h4>Compliant solution</h4>\n<p>Protect all views with <code>django.middleware.csrf.CsrfViewMiddleware</code>:</p>\n<pre data-diff-id=\"1\" data-diff-type=\"compliant\">\nMIDDLEWARE = [\n    'django.middleware.security.SecurityMiddleware',\n    'django.contrib.sessions.middleware.SessionMiddleware',\n    'django.middleware.common.CommonMiddleware',\n    'django.middleware.csrf.CsrfViewMiddleware',\n    'django.contrib.auth.middleware.AuthenticationMiddleware',\n    'django.contrib.messages.middleware.MessageMiddleware',\n    'django.middleware.clickjacking.XFrameOptionsMiddleware',\n]\n</pre>\n<p>Do not disable the CSRF protection on specific views:</p>\n<pre data-diff-id=\"2\" data-diff-type=\"compliant\">\ndef example(request):\n    return HttpResponse(\"default\")\n</pre>",
+                "context": {
+                    "displayName": "Django",
+                    "key": "django"
+                }
+            },
+            {
+                "key": "resources",
+                "content": "<h3>Documentation</h3>\n<ul>\n  <li><a href=\"https://docs.djangoproject.com/en/3.0/ref/csrf/\">Django</a> - Cross Site Request Forgery protection</li>\n  <li><a href=\"https://flask-wtf.readthedocs.io/en/latest/csrf.html\">Flask-WTF</a> - CSRF protection</li>\n  <li><a href=\"https://owasp.org/www-community/attacks/csrf\">OWASP</a> - Cross-Site Request Forgery</li>\n</ul>\n<h3>Articles &amp; blog posts</h3>\n<ul>\n  <li>PortSwigger - <a href=\"https://portswigger.net/research/web-storage-the-lesser-evil-for-session-tokens\">Web storage: the lesser evil for session\n  tokens</a></li>\n</ul>\n<h3>Standards</h3>\n<ul>\n  <li>OWASP - <a href=\"https://owasp.org/Top10/A01_2021-Broken_Access_Control/\">Top 10 2021 Category A1 - Broken Access Control</a></li>\n  <li>CWE - <a href=\"https://cwe.mitre.org/data/definitions/352\">CWE-352 - Cross-Site Request Forgery (CSRF)</a></li>\n  <li>OWASP - <a href=\"https://github.com/OWASP/Top10/blob/master/2017/en/0xa6-security-misconfiguration.md\">Top 10 2017 Category A6 - Security\n  Misconfiguration</a></li>\n  <li>STIG Viewer - <a href=\"https://stigviewer.com/stigs/application_security_and_development/2024-12-06/finding/V-222603\">Application Security and\n  Development: V-222603</a> - The application must protect from Cross-Site Request Forgery (CSRF) vulnerabilities.</li>\n</ul>"
+            },
+            {
+                "key": "root_cause",
+                "content": "<p>When CSRF protection is disabled or bypassed, an attacker can trick a logged-in user into submitting requests the application treats as\nauthenticated. The rule flags configurations that disable framework CSRF middleware, exempt specific routes or views, or leave unsafe HTTP methods\nunprotected.</p>\n<h3>What is the potential impact?</h3>\n<h4>Unauthorized state changes</h4>\n<p>An attacker can change passwords, transfer funds, modify data, or perform other privileged operations using the victim\u2019s session.</p>\n<h4>Account compromise</h4>\n<p>Successful CSRF attacks can lead to full account takeover when combined with sensitive actions such as email or credential changes.</p>"
+            },
+            {
+                "key": "introduction",
+                "content": "<p>Cross-site request forgery (CSRF) forces an authenticated user to perform unintended state-changing actions in a web application. This rule detects\nwhen CSRF protection is explicitly disabled or missing from an application.</p>"
+            },
+            {
+                "key": "how_to_fix",
+                "content": "<p>Use the <code>CSRFProtect</code> module from Flask-WTF and keep <code>WTF_CSRF_ENABLED</code> enabled.</p>\n\n<p>Disabling or bypassing CSRF protection allows an authenticated user\u2019s browser to execute state-changing requests the user did not intend.</p>\n<h4>Noncompliant code example</h4>\n<p>The <code>WTF_CSRF_ENABLED</code> setting is set to <code>false</code>:</p>\n<pre data-diff-id=\"3\" data-diff-type=\"noncompliant\">\napp = Flask(__name__)\napp.config['WTF_CSRF_ENABLED'] = False # Noncompliant\n</pre>\n<p>The application doesn\u2019t use the <code>CSRFProtect</code> module:</p>\n<pre data-diff-id=\"4\" data-diff-type=\"noncompliant\">\napp = Flask(__name__) # Noncompliant: CSRFProtect is missing\n\n@app.route('/')\ndef hello_world():\n    return 'Hello, World!'\n</pre>\n<p>The CSRF protection is disabled on a view:</p>\n<pre data-diff-id=\"5\" data-diff-type=\"noncompliant\">\n@app.route('/example/', methods=['POST'])\n@csrf.exempt # Noncompliant\ndef example():\n    return 'example '\n</pre>\n<p>The CSRF protection is disabled on a form:</p>\n<pre data-diff-id=\"6\" data-diff-type=\"noncompliant\">\nclass unprotectedForm(FlaskForm):\n    class Meta:\n        csrf = False # Noncompliant\n\n    name = TextField('name')\n    submit = SubmitField('submit')\n</pre>\n<h4>Compliant solution</h4>\n<p>Use the <code>CSRFProtect</code> module (and do not disable it with <code>WTF_CSRF_ENABLED</code> set to <code>false</code>):</p>\n<pre data-diff-id=\"3\" data-diff-type=\"compliant\">\napp = Flask(__name__)\ncsrf = CSRFProtect()\ncsrf.init_app(app)\n</pre>\n<pre data-diff-id=\"4\" data-diff-type=\"compliant\">\napp = Flask(__name__)\ncsrf = CSRFProtect()\ncsrf.init_app(app)\n</pre>\n<p>Do not disable the CSRF protection on specific views or forms:</p>\n<pre data-diff-id=\"5\" data-diff-type=\"compliant\">\n@app.route('/example/', methods=['POST'])\ndef example():\n    return 'example '\n</pre>\n<pre data-diff-id=\"6\" data-diff-type=\"compliant\">\nclass unprotectedForm(FlaskForm):\n    class Meta:\n        csrf = True\n\n    name = TextField('name')\n    submit = SubmitField('submit')\n</pre>",
+                "context": {
+                    "displayName": "Flask",
+                    "key": "flask"
+                }
+            }
+        ],
+        "educationPrinciples": [],
+        "updatedAt": "2026-12-13T18:26:32+0000",
+        "cleanCodeAttribute": "CONVENTIONAL",
+        "cleanCodeAttributeCategory": "CONSISTENT",
+        "impacts": [
+            {
+                "softwareQuality": "SECURITY",
+                "severity": "HIGH"
+            }
+        ]
+    },
+    "actives": []
+}

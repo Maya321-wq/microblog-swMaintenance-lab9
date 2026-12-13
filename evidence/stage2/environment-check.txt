@@ -1,0 +1,14 @@
+Stage 2 environment verification
+
+Current branch: main
+Working tree before refactoring: Stage 1 evidence/report were untracked;
+no application source changes were present.
+
+.venv/bin/python: unavailable because the .venv Python symlink targets a
+missing interpreter.
+Fallback interpreter: /usr/bin/python3.12 (Python 3.12.3)
+Existing site-packages: .venv/lib/python3.12/site-packages
+pytest: 9.2.0
+radon: 6.0.1
+
+No environment recreation or dependency installation was performed.

@@ -1,0 +1,13 @@
+    19	                {% elif not current_user.is_following(user) %}
+    20	                <p>
+    21	                    <form action="{{ url_for('main.follow', username=user.username) }}" method="post">
+    22	                        {{ form.hidden_tag() }}
+    23	                        {{ form.submit(value=_('Follow'), class_='btn btn-primary') }}
+    24	                    </form>
+    25	                </p>
+    26	                {% else %}
+    27	                <p>
+    28	                    <form action="{{ url_for('main.unfollow', username=user.username) }}" method="post">
+    29	                        {{ form.hidden_tag() }}
+    30	                        {{ form.submit(value=_('Unfollow'), class_='btn btn-primary') }}
+    31	                    </form>

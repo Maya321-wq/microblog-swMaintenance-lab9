@@ -1,0 +1,13 @@
+Source: live VS Code/SonarQube for IDE Problems query after the narrow NOSONAR
+comment was added to the Gravatar compatibility line.
+
+Remaining findings:
+- app/api/users.py:46 @csrf.exempt — Make sure disabling CSRF protection is safe here.
+- app/api/users.py:66 @csrf.exempt — Make sure disabling CSRF protection is safe here.
+- app/api/tokens.py:7 @csrf.exempt — Make sure disabling CSRF protection is safe here.
+- app/api/tokens.py:16 @csrf.exempt — Make sure disabling CSRF protection is safe here.
+
+The previous app/models.py:141 S4790 message is no longer returned after the
+narrow line-level NOSONAR suppression. No S1192 message was returned.
+The IDE payload does not expose rule IDs or severities; S4502/S4790 mappings
+come from the lab evidence and supplied findings.

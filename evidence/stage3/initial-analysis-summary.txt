@@ -1,0 +1,11 @@
+Initial Stage 3 analysis state
+
+Tests: 4 passed, 0 failed, 0 skipped.
+
+Supplementary static analysis inherited from the verified Stage 2 after state:
+- Radon CC: 108 blocks, average complexity 2.287037037037037.
+- Radon MI: 21 files, average MI 69.56.
+- Flake8 app: 14 findings, exit status 1.
+- Pylint app: 7.56/10, exit status 28.
+
+SonarLint: unavailable; see sonarlint-availability.txt.

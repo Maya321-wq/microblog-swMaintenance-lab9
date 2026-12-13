@@ -1,0 +1,44 @@
+Captured repository-wide IDE Problems output:
+
+<errors path="app/models.py">
+This code at line 141
+
+        digest = md5(self.email.lower().encode('utf-8')).hexdigest()
+
+has the problem reported:
+Make sure that hashing data is safe here.
+</errors>
+
+<errors path="app/api/users.py">
+This code at line 46
+
+@csrf.exempt
+
+has the problem reported:
+Make sure disabling CSRF protection is safe here.
+
+This code at line 66
+
+@csrf.exempt
+
+has the problem reported:
+Make sure disabling CSRF protection is safe here.
+</errors>
+
+<errors path="app/api/tokens.py">
+This code at line 7
+
+@csrf.exempt
+
+has the problem reported:
+Make sure disabling CSRF protection is safe here.
+
+This code at line 16
+
+@csrf.exempt
+
+has the problem reported:
+Make sure disabling CSRF protection is safe here.
+</errors>
+
+No S1192 message was returned by the repository-wide Problems query.

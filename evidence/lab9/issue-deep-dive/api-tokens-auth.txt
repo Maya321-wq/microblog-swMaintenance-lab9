@@ -1,0 +1,16 @@
+     6	@bp.route('/tokens', methods=['POST'])
+     7	@csrf.exempt
+     8	@basic_auth.login_required
+     9	def get_token():
+    10	    token = basic_auth.current_user().get_token()
+    11	    db.session.commit()
+    12	    return {'token': token}
+    13	
+    14	
+    15	@bp.route('/tokens', methods=['DELETE'])
+    16	@csrf.exempt
+    17	@token_auth.login_required
+    18	def revoke_token():
+    19	    token_auth.current_user().revoke_token()
+    20	    db.session.commit()
+    21	    return '', 204

@@ -1,0 +1,41 @@
+{
+    "rules": {
+        "python:S3776": {
+            "level": "on",
+            "parameters": {
+                "threshold": "8"
+            }
+        },
+        "python:S106": "on",
+        "python:S4502": "on",
+        "python:S4790": "on",
+        "python:S1135": "on",
+        "python:S125": "on",
+        "python:S107": "on",
+        "python:S100": "on",
+        "python:S116": "on",
+        "python:S117": "on",
+        "python:S1481": "on",
+        "python:S1172": "on",
+        "python:S5754": "on",
+        "python:S1066": "on",
+        "python:S1192": "on"
+    },
+    "justification": {
+        "python:S3776": "Enabled at threshold 8 to surface lower-complexity functions for this Part 8 demonstration; the lab example turns it off, but this repository needs additional real findings and Radon remains the independent metric.",
+        "python:S106": "Enabled to keep print-to-console findings visible.",
+        "python:S4502": "Security rule must remain enabled while API exemptions are reviewed.",
+        "python:S4790": "Security rule must remain enabled; the Gravatar digest requires human review.",
+        "python:S1135": "Keep TODO tags visible.",
+        "python:S125": "Keep commented-out code visible for cleanup review.",
+        "python:S107": "Flag excessive parameter lists for refactoring review.",
+        "python:S100": "Enforce function naming consistency.",
+        "python:S116": "Enforce class naming consistency.",
+        "python:S117": "Enforce local variable naming consistency.",
+        "python:S1481": "Flag unused local variables.",
+        "python:S1172": "Flag unused parameters.",
+        "python:S5754": "Keep unsafe framework/API usage visible.",
+        "python:S1066": "Flag mergeable conditional branches.",
+        "python:S1192": "Keep duplicated literals visible."
+    }
+}

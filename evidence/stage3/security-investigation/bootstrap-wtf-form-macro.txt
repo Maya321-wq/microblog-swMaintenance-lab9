@@ -1,0 +1,8 @@
+    47	{% macro quick_form(form, action="", method="post", id="", novalidate=False) %}
+    48	<form
+    49	  {%- if action != None %} action="{{ action }}"{% endif -%}
+    50	  {%- if method %} method="{{ method }}"{% endif %}
+    51	  {%- if id %} id="{{ id }}"{% endif -%}
+    52	  {%- if novalidate %} novalidate{% endif -%}>
+    53	  {{ form.hidden_tag() }}
+    54	  {%- for field, errors in form.errors.items() %}

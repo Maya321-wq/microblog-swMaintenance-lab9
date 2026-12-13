@@ -1,0 +1,5 @@
+The current IDE Problems integration returned five findings only: four S4502
+CSRF exemption warnings and one S4790 Gravatar MD5 warning. It returned no
+non-security SonarLint finding suitable for a genuine refactoring-based Part 4
+fix. No additional SonarLint issues were invented or substituted from Pylint
+or Flake8.

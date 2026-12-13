@@ -1,0 +1,10 @@
+SonarLint availability check
+
+VS Code CLI: unavailable (code or code-insiders is not installed)
+Installed SonarLint/SonarQube-for-IDE extensions: none detected
+sonar-scanner CLI: unavailable
+Local SonarLint/SonarQube binaries under the checked VS Code and system paths: none detected
+
+Conclusion: SonarLint analysis could not be run in this environment. No
+SonarLint findings, rule IDs, severities, explanations, or screenshots are
+claimed. Pylint and Flake8 outputs are supplementary analyzers only.

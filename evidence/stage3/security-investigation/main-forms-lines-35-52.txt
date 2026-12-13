@@ -1,0 +1,18 @@
+    35	        DataRequired(), Length(min=1, max=140)])
+    36	    submit = SubmitField(_l('Submit'))
+    37	
+    38	
+    39	class SearchForm(FlaskForm):
+    40	    q = StringField(_l('Search'), validators=[DataRequired()])
+    41	
+    42	    def __init__(self, *args, **kwargs):
+    43	        if 'formdata' not in kwargs:
+    44	            kwargs['formdata'] = request.args
+    45	        if 'meta' not in kwargs:
+    46	            kwargs['meta'] = {'csrf': False}
+    47	        super().__init__(*args, **kwargs)
+    48	
+    49	
+    50	class MessageForm(FlaskForm):
+    51	    message = TextAreaField(_l('Message'), validators=[
+    52	        DataRequired(), Length(min=1, max=140)])

@@ -1,0 +1,19 @@
+    68	
+    69	def create_app(config_class=Config):
+    70	    """Create and configure the Flask application instance."""
+    71	    app = Flask(__name__)
+    72	    app.config.from_object(config_class)
+    73	
+    74	    db.init_app(app)
+    75	    migrate.init_app(app, db)
+    76	    login.init_app(app)
+    77	    mail.init_app(app)
+    78	    moment.init_app(app)
+    79	    babel.init_app(app, locale_selector=get_locale)
+    80	    elasticsearch_url = app.config['ELASTICSEARCH_URL']
+    81	    app.elasticsearch = Elasticsearch([elasticsearch_url]) \
+    82	        if elasticsearch_url else None
+    83	    app.redis = Redis.from_url(app.config['REDIS_URL'])
+    84	    app.task_queue = rq.Queue('microblog-tasks', connection=app.redis)
+    85	
+    86	    from app.errors import bp as errors_bp

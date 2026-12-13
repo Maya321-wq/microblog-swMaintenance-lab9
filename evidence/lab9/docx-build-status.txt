@@ -1,0 +1,5 @@
+python-docx was requested but was not installed in the available environment.
+The installation attempt failed because pypi.org DNS resolution was
+unavailable. The final report was rebuilt as a valid OOXML .docx with real
+Word headings, tables, and red missing-screenshot markers; it was validated
+with `unzip -t`. No application dependency was changed.

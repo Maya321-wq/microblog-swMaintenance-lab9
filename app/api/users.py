@@ -1,6 +1,6 @@
 import sqlalchemy as sa
 from flask import request, url_for, abort
-from app import db
+from app import csrf, db
 from app.models import User
 from app.api import bp
 from app.api.auth import token_auth
@@ -43,6 +43,7 @@ def get_following(id):
 
 
 @bp.route('/users', methods=['POST'])
+@csrf.exempt
 def create_user():
     data = request.get_json()
     if 'username' not in data or 'email' not in data or 'password' not in data:
@@ -62,6 +63,7 @@ def create_user():
 
 
 @bp.route('/users/<int:id>', methods=['PUT'])
+@csrf.exempt
 @token_auth.login_required
 def update_user(id):
     if token_auth.current_user().id != id:

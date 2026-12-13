@@ -1,0 +1,18 @@
+WTF_CSRF_ENABLED config: <default>
+WTF_CSRF_CHECK_DEFAULT config: <default>
+SearchForm meta.csrf: False
+PostForm meta.csrf: True
+registered POST routes:
+/ ['GET', 'HEAD', 'OPTIONS', 'POST'] main.index
+/api/tokens ['OPTIONS', 'POST'] api.get_token
+/api/users ['OPTIONS', 'POST'] api.create_user
+/auth/login ['GET', 'HEAD', 'OPTIONS', 'POST'] auth.login
+/auth/register ['GET', 'HEAD', 'OPTIONS', 'POST'] auth.register
+/auth/reset_password/<token> ['GET', 'HEAD', 'OPTIONS', 'POST'] auth.reset_password
+/auth/reset_password_request ['GET', 'HEAD', 'OPTIONS', 'POST'] auth.reset_password_request
+/edit_profile ['GET', 'HEAD', 'OPTIONS', 'POST'] main.edit_profile
+/follow/<username> ['OPTIONS', 'POST'] main.follow
+/index ['GET', 'HEAD', 'OPTIONS', 'POST'] main.index
+/send_message/<recipient> ['GET', 'HEAD', 'OPTIONS', 'POST'] main.send_message
+/translate ['OPTIONS', 'POST'] main.translate_text
+/unfollow/<username> ['OPTIONS', 'POST'] main.unfollow

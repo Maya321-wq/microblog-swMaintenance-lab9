@@ -1,0 +1,6 @@
+   138	        return check_password_hash(self.password_hash, password)
+   139	
+   140	    def avatar(self, size):
+   141	        digest = md5(self.email.lower().encode('utf-8')).hexdigest()
+   142	        return f'https://www.gravatar.com/avatar/{digest}?d=identicon&s={size}'
+   143	

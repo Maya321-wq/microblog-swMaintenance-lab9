@@ -1,0 +1,23 @@
+Baseline commands (executed from the repository root)
+
+Environment workaround required by the existing workspace:
+SITE="$PWD/.venv/lib/python3.12/site-packages"
+PY="/usr/bin/python3.12"
+PYTHONPATH="$SITE" "$PY" -m <tool>
+
+Tests:
+PYTHONPATH="$SITE" "$PY" -m pytest -q tests.py
+
+Radon:
+PYTHONPATH="$SITE" "$PY" -m radon cc app -s -a
+PYTHONPATH="$SITE" "$PY" -m radon mi app -s
+PYTHONPATH="$SITE" "$PY" -m radon raw app -s
+
+Flake8:
+PYTHONPATH="$SITE" "$PY" -m flake8 app tests.py
+
+Pylint:
+PYTHONPATH="$SITE" "$PY" -m pylint app tests.py
+
+Outputs are stored in the adjacent .txt files. Each command's process exit
+status is stored in the matching .exit file.

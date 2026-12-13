@@ -1,0 +1,4 @@
+origin	https://github.com/Maya321-wq/microblog-swMaintenance-lab9 (fetch)
+origin	https://github.com/Maya321-wq/microblog-swMaintenance-lab9 (push)
+upstream	https://github.com/miguelgrinberg/microblog.git (fetch)
+upstream	https://github.com/miguelgrinberg/microblog.git (push)

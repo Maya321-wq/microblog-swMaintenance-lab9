@@ -1,0 +1,38 @@
+    45	@bp.route('/users', methods=['POST'])
+    46	@csrf.exempt
+    47	def create_user():
+    48	    data = request.get_json()
+    49	    if 'username' not in data or 'email' not in data or 'password' not in data:
+    50	        return bad_request('must include username, email and password fields')
+    51	    if db.session.scalar(sa.select(User).where(
+    52	            User.username == data['username'])):
+    53	        return bad_request('please use a different username')
+    54	    if db.session.scalar(sa.select(User).where(
+    55	            User.email == data['email'])):
+    56	        return bad_request('please use a different email address')
+    57	    user = User()
+    58	    user.from_dict(data, new_user=True)
+    59	    db.session.add(user)
+    60	    db.session.commit()
+    61	    return user.to_dict(), 201, {'Location': url_for('api.get_user',
+    62	                                                     id=user.id)}
+    63	
+    64	
+    65	@bp.route('/users/<int:id>', methods=['PUT'])
+    66	@csrf.exempt
+    67	@token_auth.login_required
+    68	def update_user(id):
+    69	    if token_auth.current_user().id != id:
+    70	        abort(403)
+    71	    user = db.get_or_404(User, id)
+    72	    data = request.get_json()
+    73	    if 'username' in data and data['username'] != user.username and \
+    74	        db.session.scalar(sa.select(User).where(
+    75	            User.username == data['username'])):
+    76	        return bad_request('please use a different username')
+    77	    if 'email' in data and data['email'] != user.email and \
+    78	        db.session.scalar(sa.select(User).where(
+    79	            User.email == data['email'])):
+    80	        return bad_request('please use a different email address')
+    81	    user.from_dict(data, new_user=False)
+    82	    db.session.commit()

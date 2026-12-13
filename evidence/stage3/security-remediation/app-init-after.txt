@@ -1,0 +1,91 @@
+    20	
+    21	
+    22	db = SQLAlchemy()
+    23	migrate = Migrate()
+    24	login = LoginManager()
+    25	login.login_view = 'auth.login'
+    26	login.login_message = _l('Please log in to access this page.')
+    27	mail = Mail()
+    28	moment = Moment()
+    29	babel = Babel()
+    30	csrf = CSRFProtect()
+    31	
+    32	
+    33	def _configure_logging(app):
+    34	    """Configure mail and application logging for a production app."""
+    35	    if app.debug or app.testing:
+    36	        return
+    37	
+    38	    if app.config['MAIL_SERVER']:
+    39	        mail_credentials = None
+    40	        if app.config['MAIL_USERNAME'] or app.config['MAIL_PASSWORD']:
+    41	            mail_credentials = (app.config['MAIL_USERNAME'],
+    42	                                app.config['MAIL_PASSWORD'])
+    43	        mail_security = () if app.config['MAIL_USE_TLS'] else None
+    44	        mail_handler = SMTPHandler(
+    45	            mailhost=(app.config['MAIL_SERVER'], app.config['MAIL_PORT']),
+    46	            fromaddr='no-reply@' + app.config['MAIL_SERVER'],
+    47	            toaddrs=app.config['ADMINS'], subject='Microblog Failure',
+    48	            credentials=mail_credentials, secure=mail_security)
+    49	        mail_handler.setLevel(logging.ERROR)
+    50	        app.logger.addHandler(mail_handler)
+    51	
+    52	    if app.config['LOG_TO_STDOUT']:
+    53	        stream_handler = logging.StreamHandler()
+    54	        stream_handler.setLevel(logging.INFO)
+    55	        app.logger.addHandler(stream_handler)
+    56	    else:
+    57	        if not os.path.exists('logs'):
+    58	            os.mkdir('logs')
+    59	        file_handler = RotatingFileHandler('logs/microblog.log',
+    60	                                           maxBytes=10240, backupCount=10)
+    61	        file_handler.setFormatter(logging.Formatter(
+    62	            '%(asctime)s %(levelname)s: %(message)s '
+    63	            '[in %(pathname)s:%(lineno)d]'))
+    64	        file_handler.setLevel(logging.INFO)
+    65	        app.logger.addHandler(file_handler)
+    66	
+    67	    app.logger.setLevel(logging.INFO)
+    68	    app.logger.info('Microblog startup')
+    69	
+    70	
+    71	def create_app(config_class=Config):
+    72	    """Create and configure the Flask application instance."""
+    73	    app = Flask(__name__)
+    74	    app.config.from_object(config_class)
+    75	
+    76	    db.init_app(app)
+    77	    migrate.init_app(app, db)
+    78	    login.init_app(app)
+    79	    mail.init_app(app)
+    80	    moment.init_app(app)
+    81	    babel.init_app(app, locale_selector=get_locale)
+    82	    csrf.init_app(app)
+    83	    elasticsearch_url = app.config['ELASTICSEARCH_URL']
+    84	    app.elasticsearch = Elasticsearch([elasticsearch_url]) \
+    85	        if elasticsearch_url else None
+    86	    app.redis = Redis.from_url(app.config['REDIS_URL'])
+    87	    app.task_queue = rq.Queue('microblog-tasks', connection=app.redis)
+    88	
+    89	    from app.errors import bp as errors_bp
+    90	    app.register_blueprint(errors_bp)
+    91	
+    92	    from app.auth import bp as auth_bp
+    93	    app.register_blueprint(auth_bp, url_prefix='/auth')
+    94	
+    95	    from app.main import bp as main_bp
+    96	    app.register_blueprint(main_bp)
+    97	
+    98	    from app.cli import bp as cli_bp
+    99	    app.register_blueprint(cli_bp)
+   100	
+   101	    from app.api import bp as api_bp
+   102	    csrf.exempt(api_bp)
+   103	    app.register_blueprint(api_bp, url_prefix='/api')
+   104	
+   105	    _configure_logging(app)
+   106	
+   107	    return app
+   108	
+   109	
+   110	from app import models

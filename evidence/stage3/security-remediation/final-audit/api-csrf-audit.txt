@@ -1,0 +1,17 @@
+Final API CSRF exemption audit
+
+Explicitly exempted unsafe handlers:
+- POST /api/tokens: @basic_auth.login_required, stateless HTTP Basic auth.
+- DELETE /api/tokens: @token_auth.login_required, stateless bearer token auth.
+- POST /api/users: public JSON account creation; no browser session auth.
+- PUT /api/users/<id>: @token_auth.login_required, stateless bearer token auth.
+
+Not explicitly exempted:
+- GET /api/users/<id>
+- GET /api/users
+- GET /api/users/<id>/followers
+- GET /api/users/<id>/following
+
+The API blueprint-wide exemption was removed. Every current unsafe API handler
+has an individual @csrf.exempt decorator and its authentication boundary is
+visible in the same module. No API route relies on Flask-Login session cookies.

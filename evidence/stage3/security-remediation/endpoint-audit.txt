@@ -1,0 +1,31 @@
+Stage 3 CSRF endpoint audit
+
+Browser/session routes (global CSRF applies):
+- /auth/login POST: FlaskForm; unauthenticated browser session.
+- /auth/register POST: FlaskForm; intentionally public registration page.
+- /auth/reset_password_request POST: FlaskForm; public browser form.
+- /auth/reset_password/<token> POST: FlaskForm; browser password reset.
+- / and /index POST: PostForm; Flask-Login session.
+- /edit_profile POST: EditProfileForm; Flask-Login session.
+- /follow/<username> POST: EmptyForm; Flask-Login session.
+- /unfollow/<username> POST: EmptyForm; Flask-Login session.
+- /send_message/<recipient> POST: MessageForm; Flask-Login session.
+- /translate POST: JSON request; Flask-Login session; frontend now sends X-CSRFToken.
+
+Stateless API blueprint (explicitly exempted from CSRF middleware):
+- /api/tokens POST: HTTP Basic authentication.
+- /api/tokens DELETE: HTTP token authentication.
+- /api/users POST: public JSON API account creation, no browser session.
+- /api/users/<id> PUT: HTTP token authentication.
+The exemption is limited to the API blueprint; API authentication behavior is
+not removed or weakened.
+
+Non-mutating / intentionally GET routes include search, explore, profile,
+notifications, and logout (logout remains the existing GET route and was not
+changed in this focused remediation).
+
+Frontend coverage:
+- HTML POST forms use Flask-WTF hidden_tag() through bootstrap_wtf.quick_form
+  or explicit hidden_tag() calls.
+- The translation fetch reads the CSRF token from the base template meta tag
+  and sends it as X-CSRFToken.

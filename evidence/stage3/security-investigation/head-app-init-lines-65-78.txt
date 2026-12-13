@@ -1,0 +1,14 @@
+    65	                auth = (app.config['MAIL_USERNAME'],
+    66	                        app.config['MAIL_PASSWORD'])
+    67	            secure = None
+    68	            if app.config['MAIL_USE_TLS']:
+    69	                secure = ()
+    70	            mail_handler = SMTPHandler(
+    71	                mailhost=(app.config['MAIL_SERVER'], app.config['MAIL_PORT']),
+    72	                fromaddr='no-reply@' + app.config['MAIL_SERVER'],
+    73	                toaddrs=app.config['ADMINS'], subject='Microblog Failure',
+    74	                credentials=auth, secure=secure)
+    75	            mail_handler.setLevel(logging.ERROR)
+    76	            app.logger.addHandler(mail_handler)
+    77	
+    78	        if app.config['LOG_TO_STDOUT']:

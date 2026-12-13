@@ -1,0 +1,18 @@
+IDE Problems recheck after final remediation
+
+No problems were reported for app/__init__.py, app/auth/routes.py,
+app/api/tokens.py, app/main/routes.py, app/templates/base.html, or tests.py.
+
+The following two API exemptions remain reported in app/api/users.py:
+
+Line 46:
+@csrf.exempt
+Make sure disabling CSRF protection is safe here.
+
+Line 66:
+@csrf.exempt
+Make sure disabling CSRF protection is safe here.
+
+These are the intentional exemptions for public JSON account creation and
+token-authenticated user update. They remain unresolved IDE findings pending
+manual SonarQube-for-IDE review; no rule was suppressed.

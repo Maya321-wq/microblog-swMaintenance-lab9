@@ -1,0 +1,4 @@
+Compared the original MIMEAccept quality comparison with the best_match
+refactor for q=1/json, q=1/html, ties, and an empty Accept header. All cases
+matched. The empty-header fallback is required because the original 0 >= 0
+comparison returned True while bare best_match returned no match.

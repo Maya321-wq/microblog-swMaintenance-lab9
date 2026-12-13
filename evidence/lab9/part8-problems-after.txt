@@ -1,0 +1,16 @@
+Post-customization whole-workspace Problems query.
+Inventory: 53 files.
+Findings returned:
+1. S4502 correlation: app/api/users.py:46, @csrf.exempt, security warning,
+   supplied severity High.
+2. S4502 correlation: app/api/users.py:66, @csrf.exempt, security warning,
+   supplied severity High.
+3. S4502 correlation: app/api/tokens.py:7, @csrf.exempt, security warning,
+   supplied severity High.
+4. S4502 correlation: app/api/tokens.py:16, @csrf.exempt, security warning,
+   supplied severity High.
+
+No S1135, S125, S107, S100, S116, S117, S1481, S1172, S5754, S1066,
+S1192, or S3776 findings were returned. The tool payload does not expose rule
+metadata or analyzer version; supplied rule IDs/severity are retained as
+correlations only.

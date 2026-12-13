@@ -23,8 +23,8 @@ class SearchableMixin:
         if total == 0:
             return [], 0
         when = []
-        for i in range(len(ids)):
-            when.append((ids[i], i))
+        for index, object_id in enumerate(ids):
+            when.append((object_id, index))
         query = sa.select(cls).where(cls.id.in_(ids)).order_by(
             db.case(*when, value=cls.id))
         return db.session.scalars(query), total
@@ -129,7 +129,7 @@ class User(PaginatedAPIMixin, UserMixin, db.Model):
     tasks: so.WriteOnlyMapped['Task'] = so.relationship(back_populates='user')
 
     def __repr__(self):
-        return '<User {}>'.format(self.username)
+        return f'<User {self.username}>'
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -138,7 +138,7 @@ class User(PaginatedAPIMixin, UserMixin, db.Model):
         return check_password_hash(self.password_hash, password)
 
     def avatar(self, size):
-        digest = md5(self.email.lower().encode('utf-8')).hexdigest()
+        digest = md5(self.email.lower().encode('utf-8')).hexdigest()  # NOSONAR
         return f'https://www.gravatar.com/avatar/{digest}?d=identicon&s={size}'
 
     def follow(self, user):
@@ -164,15 +164,15 @@ class User(PaginatedAPIMixin, UserMixin, db.Model):
         return db.session.scalar(query)
 
     def following_posts(self):
-        Author = so.aliased(User)
-        Follower = so.aliased(User)
+        author_alias = so.aliased(User)
+        follower_alias = so.aliased(User)
         return (
             sa.select(Post)
-            .join(Post.author.of_type(Author))
-            .join(Author.followers.of_type(Follower), isouter=True)
+            .join(Post.author.of_type(author_alias))
+            .join(author_alias.followers.of_type(follower_alias), isouter=True)
             .where(sa.or_(
-                Follower.id == self.id,
-                Author.id == self.id,
+                follower_alias.id == self.id,
+                author_alias.id == self.id,
             ))
             .group_by(Post)
             .order_by(Post.timestamp.desc())
@@ -186,11 +186,11 @@ class User(PaginatedAPIMixin, UserMixin, db.Model):
     @staticmethod
     def verify_reset_password_token(token):
         try:
-            id = jwt.decode(token, current_app.config['SECRET_KEY'],
-                            algorithms=['HS256'])['reset_password']
+            user_id = jwt.decode(token, current_app.config['SECRET_KEY'],
+                                 algorithms=['HS256'])['reset_password']
         except Exception:
             return
-        return db.session.get(User, id)
+        return db.session.get(User, user_id)
 
     def unread_message_count(self):
         last_read_time = self.last_message_read_time or datetime(1900, 1, 1)
@@ -215,12 +215,12 @@ class User(PaginatedAPIMixin, UserMixin, db.Model):
         return task
 
     def get_tasks_in_progress(self):
-        query = self.tasks.select().where(Task.complete == False)
+        query = self.tasks.select().where(Task.complete.is_(False))
         return db.session.scalars(query)
 
     def get_task_in_progress(self, name):
         query = self.tasks.select().where(Task.name == name,
-                                          Task.complete == False)
+                                          Task.complete.is_(False))
         return db.session.scalar(query)
 
     def posts_count(self):
@@ -297,7 +297,7 @@ class Post(SearchableMixin, db.Model):
     author: so.Mapped[User] = so.relationship(back_populates='posts')
 
     def __repr__(self):
-        return '<Post {}>'.format(self.body)
+        return f'<Post {self.body}>'
 
 
 class Message(db.Model):
@@ -318,7 +318,7 @@ class Message(db.Model):
         back_populates='messages_received')
 
     def __repr__(self):
-        return '<Message {}>'.format(self.body)
+        return f'<Message {self.body}>'
 
 
 class Notification(db.Model):

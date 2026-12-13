@@ -1,0 +1,8 @@
+    37	
+    38	@bp.route('/logout', methods=['POST'])
+    39	def logout():
+    40	    form = EmptyForm()
+    41	    if form.validate_on_submit():
+    42	        logout_user()
+    43	    return redirect(url_for(MAIN_INDEX_ENDPOINT))
+    44	

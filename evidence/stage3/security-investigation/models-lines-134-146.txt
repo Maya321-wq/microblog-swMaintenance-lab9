@@ -1,0 +1,13 @@
+   134	    def set_password(self, password):
+   135	        self.password_hash = generate_password_hash(password)
+   136	
+   137	    def check_password(self, password):
+   138	        return check_password_hash(self.password_hash, password)
+   139	
+   140	    def avatar(self, size):
+   141	        digest = md5(self.email.lower().encode('utf-8')).hexdigest()
+   142	        return f'https://www.gravatar.com/avatar/{digest}?d=identicon&s={size}'
+   143	
+   144	    def follow(self, user):
+   145	        if not self.is_following(user):
+   146	            self.following.add(user)

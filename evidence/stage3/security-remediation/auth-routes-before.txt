@@ -1,0 +1,85 @@
+     1	from flask import render_template, redirect, url_for, flash, request
+     2	from urllib.parse import urlsplit
+     3	from flask_login import login_user, logout_user, current_user
+     4	from flask_babel import _
+     5	import sqlalchemy as sa
+     6	from app import db
+     7	from app.auth import bp
+     8	from app.auth.forms import LoginForm, RegistrationForm, \
+     9	    ResetPasswordRequestForm, ResetPasswordForm
+    10	from app.models import User
+    11	from app.auth.email import send_password_reset_email
+    12	
+    13	
+    14	@bp.route('/login', methods=['GET', 'POST'])
+    15	def login():
+    16	    if current_user.is_authenticated:
+    17	        return redirect(url_for('main.index'))
+    18	    form = LoginForm()
+    19	    if form.validate_on_submit():
+    20	        user = db.session.scalar(
+    21	            sa.select(User).where(User.username == form.username.data))
+    22	        if user is None or not user.check_password(form.password.data):
+    23	            flash(_('Invalid username or password'))
+    24	            return redirect(url_for('auth.login'))
+    25	        login_user(user, remember=form.remember_me.data)
+    26	        next_page = request.args.get('next')
+    27	        if not next_page or urlsplit(next_page).netloc != '':
+    28	            next_page = url_for('main.index')
+    29	        return redirect(next_page)
+    30	    return render_template('auth/login.html', title=_('Sign In'), form=form)
+    31	
+    32	
+    33	@bp.route('/logout')
+    34	def logout():
+    35	    logout_user()
+    36	    return redirect(url_for('main.index'))
+    37	
+    38	
+    39	@bp.route('/register', methods=['GET', 'POST'])
+    40	def register():
+    41	    if current_user.is_authenticated:
+    42	        return redirect(url_for('main.index'))
+    43	    form = RegistrationForm()
+    44	    if form.validate_on_submit():
+    45	        user = User(username=form.username.data, email=form.email.data)
+    46	        user.set_password(form.password.data)
+    47	        db.session.add(user)
+    48	        db.session.commit()
+    49	        flash(_('Congratulations, you are now a registered user!'))
+    50	        return redirect(url_for('auth.login'))
+    51	    return render_template('auth/register.html', title=_('Register'),
+    52	                           form=form)
+    53	
+    54	
+    55	@bp.route('/reset_password_request', methods=['GET', 'POST'])
+    56	def reset_password_request():
+    57	    if current_user.is_authenticated:
+    58	        return redirect(url_for('main.index'))
+    59	    form = ResetPasswordRequestForm()
+    60	    if form.validate_on_submit():
+    61	        user = db.session.scalar(
+    62	            sa.select(User).where(User.email == form.email.data))
+    63	        if user:
+    64	            send_password_reset_email(user)
+    65	        flash(
+    66	            _('Check your email for the instructions to reset your password'))
+    67	        return redirect(url_for('auth.login'))
+    68	    return render_template('auth/reset_password_request.html',
+    69	                           title=_('Reset Password'), form=form)
+    70	
+    71	
+    72	@bp.route('/reset_password/<token>', methods=['GET', 'POST'])
+    73	def reset_password(token):
+    74	    if current_user.is_authenticated:
+    75	        return redirect(url_for('main.index'))
+    76	    user = User.verify_reset_password_token(token)
+    77	    if not user:
+    78	        return redirect(url_for('main.index'))
+    79	    form = ResetPasswordForm()
+    80	    if form.validate_on_submit():
+    81	        user.set_password(form.password.data)
+    82	        db.session.commit()
+    83	        flash(_('Your password has been reset.'))
+    84	        return redirect(url_for('auth.login'))
+    85	    return render_template('auth/reset_password.html', form=form)

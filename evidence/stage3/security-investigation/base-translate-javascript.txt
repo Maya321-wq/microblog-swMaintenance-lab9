@@ -1,0 +1,16 @@
+    97	    <script>
+    98	      async function translate(sourceElem, destElem, sourceLang, destLang) {
+    99	        document.getElementById(destElem).innerHTML = 
+   100	          '<img src="{{ url_for('static', filename='loading.gif') }}">';
+   101	        const response = await fetch('/translate', {
+   102	          method: 'POST',
+   103	          headers: {'Content-Type': 'application/json; charset=utf-8'},
+   104	          body: JSON.stringify({
+   105	            text: document.getElementById(sourceElem).innerText,
+   106	            source_language: sourceLang,
+   107	            dest_language: destLang
+   108	          })
+   109	        })
+   110	        const data = await response.json();
+   111	        document.getElementById(destElem).innerText = data.text;
+   112	      }

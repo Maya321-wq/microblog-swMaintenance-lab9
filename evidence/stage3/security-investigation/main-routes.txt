@@ -1,0 +1,241 @@
+     1	from datetime import datetime, timezone
+     2	from flask import render_template, flash, redirect, url_for, request, g, \
+     3	    current_app
+     4	from flask_login import current_user, login_required
+     5	from flask_babel import _, get_locale
+     6	import sqlalchemy as sa
+     7	from langdetect import detect, LangDetectException
+     8	from app import db
+     9	from app.main.forms import EditProfileForm, EmptyForm, PostForm, SearchForm, \
+    10	    MessageForm
+    11	from app.models import User, Post, Message, Notification
+    12	from app.translate import translate
+    13	from app.main import bp
+    14	
+    15	
+    16	@bp.before_app_request
+    17	def before_request():
+    18	    if current_user.is_authenticated:
+    19	        current_user.last_seen = datetime.now(timezone.utc)
+    20	        db.session.commit()
+    21	        g.search_form = SearchForm()
+    22	    g.locale = str(get_locale())
+    23	
+    24	
+    25	@bp.route('/', methods=['GET', 'POST'])
+    26	@bp.route('/index', methods=['GET', 'POST'])
+    27	@login_required
+    28	def index():
+    29	    form = PostForm()
+    30	    if form.validate_on_submit():
+    31	        try:
+    32	            language = detect(form.post.data)
+    33	        except LangDetectException:
+    34	            language = ''
+    35	        post = Post(body=form.post.data, author=current_user,
+    36	                    language=language)
+    37	        db.session.add(post)
+    38	        db.session.commit()
+    39	        flash(_('Your post is now live!'))
+    40	        return redirect(url_for('main.index'))
+    41	    page = request.args.get('page', 1, type=int)
+    42	    posts = db.paginate(current_user.following_posts(), page=page,
+    43	                        per_page=current_app.config['POSTS_PER_PAGE'],
+    44	                        error_out=False)
+    45	    next_url = url_for('main.index', page=posts.next_num) \
+    46	        if posts.has_next else None
+    47	    prev_url = url_for('main.index', page=posts.prev_num) \
+    48	        if posts.has_prev else None
+    49	    return render_template('index.html', title=_('Home'), form=form,
+    50	                           posts=posts.items, next_url=next_url,
+    51	                           prev_url=prev_url)
+    52	
+    53	
+    54	@bp.route('/explore')
+    55	@login_required
+    56	def explore():
+    57	    page = request.args.get('page', 1, type=int)
+    58	    query = sa.select(Post).order_by(Post.timestamp.desc())
+    59	    posts = db.paginate(query, page=page,
+    60	                        per_page=current_app.config['POSTS_PER_PAGE'],
+    61	                        error_out=False)
+    62	    next_url = url_for('main.explore', page=posts.next_num) \
+    63	        if posts.has_next else None
+    64	    prev_url = url_for('main.explore', page=posts.prev_num) \
+    65	        if posts.has_prev else None
+    66	    return render_template('index.html', title=_('Explore'),
+    67	                           posts=posts.items, next_url=next_url,
+    68	                           prev_url=prev_url)
+    69	
+    70	
+    71	@bp.route('/user/<username>')
+    72	@login_required
+    73	def user(username):
+    74	    user = db.first_or_404(sa.select(User).where(User.username == username))
+    75	    page = request.args.get('page', 1, type=int)
+    76	    query = user.posts.select().order_by(Post.timestamp.desc())
+    77	    posts = db.paginate(query, page=page,
+    78	                        per_page=current_app.config['POSTS_PER_PAGE'],
+    79	                        error_out=False)
+    80	    next_url = url_for('main.user', username=user.username,
+    81	                       page=posts.next_num) if posts.has_next else None
+    82	    prev_url = url_for('main.user', username=user.username,
+    83	                       page=posts.prev_num) if posts.has_prev else None
+    84	    form = EmptyForm()
+    85	    return render_template('user.html', user=user, posts=posts.items,
+    86	                           next_url=next_url, prev_url=prev_url, form=form)
+    87	
+    88	
+    89	@bp.route('/user/<username>/popup')
+    90	@login_required
+    91	def user_popup(username):
+    92	    user = db.first_or_404(sa.select(User).where(User.username == username))
+    93	    form = EmptyForm()
+    94	    return render_template('user_popup.html', user=user, form=form)
+    95	
+    96	
+    97	@bp.route('/edit_profile', methods=['GET', 'POST'])
+    98	@login_required
+    99	def edit_profile():
+   100	    form = EditProfileForm(current_user.username)
+   101	    if form.validate_on_submit():
+   102	        current_user.username = form.username.data
+   103	        current_user.about_me = form.about_me.data
+   104	        db.session.commit()
+   105	        flash(_('Your changes have been saved.'))
+   106	        return redirect(url_for('main.edit_profile'))
+   107	    elif request.method == 'GET':
+   108	        form.username.data = current_user.username
+   109	        form.about_me.data = current_user.about_me
+   110	    return render_template('edit_profile.html', title=_('Edit Profile'),
+   111	                           form=form)
+   112	
+   113	
+   114	@bp.route('/follow/<username>', methods=['POST'])
+   115	@login_required
+   116	def follow(username):
+   117	    form = EmptyForm()
+   118	    if form.validate_on_submit():
+   119	        user = db.session.scalar(
+   120	            sa.select(User).where(User.username == username))
+   121	        if user is None:
+   122	            flash(_('User %(username)s not found.', username=username))
+   123	            return redirect(url_for('main.index'))
+   124	        if user == current_user:
+   125	            flash(_('You cannot follow yourself!'))
+   126	            return redirect(url_for('main.user', username=username))
+   127	        current_user.follow(user)
+   128	        db.session.commit()
+   129	        flash(_('You are following %(username)s!', username=username))
+   130	        return redirect(url_for('main.user', username=username))
+   131	    else:
+   132	        return redirect(url_for('main.index'))
+   133	
+   134	
+   135	@bp.route('/unfollow/<username>', methods=['POST'])
+   136	@login_required
+   137	def unfollow(username):
+   138	    form = EmptyForm()
+   139	    if form.validate_on_submit():
+   140	        user = db.session.scalar(
+   141	            sa.select(User).where(User.username == username))
+   142	        if user is None:
+   143	            flash(_('User %(username)s not found.', username=username))
+   144	            return redirect(url_for('main.index'))
+   145	        if user == current_user:
+   146	            flash(_('You cannot unfollow yourself!'))
+   147	            return redirect(url_for('main.user', username=username))
+   148	        current_user.unfollow(user)
+   149	        db.session.commit()
+   150	        flash(_('You are not following %(username)s.', username=username))
+   151	        return redirect(url_for('main.user', username=username))
+   152	    else:
+   153	        return redirect(url_for('main.index'))
+   154	
+   155	
+   156	@bp.route('/translate', methods=['POST'])
+   157	@login_required
+   158	def translate_text():
+   159	    data = request.get_json()
+   160	    return {'text': translate(data['text'],
+   161	                              data['source_language'],
+   162	                              data['dest_language'])}
+   163	
+   164	
+   165	@bp.route('/search')
+   166	@login_required
+   167	def search():
+   168	    if not g.search_form.validate():
+   169	        return redirect(url_for('main.explore'))
+   170	    page = request.args.get('page', 1, type=int)
+   171	    posts, total = Post.search(g.search_form.q.data, page,
+   172	                               current_app.config['POSTS_PER_PAGE'])
+   173	    next_url = url_for('main.search', q=g.search_form.q.data, page=page + 1) \
+   174	        if total > page * current_app.config['POSTS_PER_PAGE'] else None
+   175	    prev_url = url_for('main.search', q=g.search_form.q.data, page=page - 1) \
+   176	        if page > 1 else None
+   177	    return render_template('search.html', title=_('Search'), posts=posts,
+   178	                           next_url=next_url, prev_url=prev_url)
+   179	
+   180	
+   181	@bp.route('/send_message/<recipient>', methods=['GET', 'POST'])
+   182	@login_required
+   183	def send_message(recipient):
+   184	    user = db.first_or_404(sa.select(User).where(User.username == recipient))
+   185	    form = MessageForm()
+   186	    if form.validate_on_submit():
+   187	        msg = Message(author=current_user, recipient=user,
+   188	                      body=form.message.data)
+   189	        db.session.add(msg)
+   190	        user.add_notification('unread_message_count',
+   191	                              user.unread_message_count())
+   192	        db.session.commit()
+   193	        flash(_('Your message has been sent.'))
+   194	        return redirect(url_for('main.user', username=recipient))
+   195	    return render_template('send_message.html', title=_('Send Message'),
+   196	                           form=form, recipient=recipient)
+   197	
+   198	
+   199	@bp.route('/messages')
+   200	@login_required
+   201	def messages():
+   202	    current_user.last_message_read_time = datetime.now(timezone.utc)
+   203	    current_user.add_notification('unread_message_count', 0)
+   204	    db.session.commit()
+   205	    page = request.args.get('page', 1, type=int)
+   206	    query = current_user.messages_received.select().order_by(
+   207	        Message.timestamp.desc())
+   208	    messages = db.paginate(query, page=page,
+   209	                           per_page=current_app.config['POSTS_PER_PAGE'],
+   210	                           error_out=False)
+   211	    next_url = url_for('main.messages', page=messages.next_num) \
+   212	        if messages.has_next else None
+   213	    prev_url = url_for('main.messages', page=messages.prev_num) \
+   214	        if messages.has_prev else None
+   215	    return render_template('messages.html', messages=messages.items,
+   216	                           next_url=next_url, prev_url=prev_url)
+   217	
+   218	
+   219	@bp.route('/export_posts')
+   220	@login_required
+   221	def export_posts():
+   222	    if current_user.get_task_in_progress('export_posts'):
+   223	        flash(_('An export task is currently in progress'))
+   224	    else:
+   225	        current_user.launch_task('export_posts', _('Exporting posts...'))
+   226	        db.session.commit()
+   227	    return redirect(url_for('main.user', username=current_user.username))
+   228	
+   229	
+   230	@bp.route('/notifications')
+   231	@login_required
+   232	def notifications():
+   233	    since = request.args.get('since', 0.0, type=float)
+   234	    query = current_user.notifications.select().where(
+   235	        Notification.timestamp > since).order_by(Notification.timestamp.asc())
+   236	    notifications = db.session.scalars(query)
+   237	    return [{
+   238	        'name': n.name,
+   239	        'data': n.get_data(),
+   240	        'timestamp': n.timestamp
+   241	    } for n in notifications]

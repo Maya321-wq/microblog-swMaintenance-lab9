@@ -1,0 +1,10 @@
+Search scope: /workspaces and /home/codespace, excluding .git, .venv,
+node_modules, and generated evidence where possible.
+Search terms: SWAPD, Lab 9, Stage 4, Part 4, Connected Mode, SonarQube.
+
+No authoritative assignment document was found in the accessible workspace.
+The repository contains prior generated reports and
+reports/stage4-connected-mode-setup-guide.md, but that guide is not treated
+as the assignment source. Stage 4 execution was therefore limited to the
+requirements explicitly supplied in the user request and the live IDE
+Problems integration.

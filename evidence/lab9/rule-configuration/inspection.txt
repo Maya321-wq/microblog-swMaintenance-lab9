@@ -1,0 +1,6 @@
+Project-level SonarQube/SonarLint configuration inspection
+
+No sonar-project.properties, .sonarlint project configuration, project key,
+organization ID, or binding file exists in the repository. No shell scanner or
+extension metadata/version was available. No configuration file was created
+because the supported IDE project-settings format could not be verified.

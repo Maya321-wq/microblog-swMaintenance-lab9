@@ -1,0 +1,19 @@
+    30	        login_user(user, remember=form.remember_me.data)
+    31	        next_page = request.args.get('next')
+    32	        if not next_page or urlsplit(next_page).netloc != '':
+    33	            next_page = url_for(MAIN_INDEX_ENDPOINT)
+    34	        return redirect(next_page)
+    35	    return render_template('auth/login.html', title=_('Sign In'), form=form)
+    36	
+    37	
+    38	@bp.route('/logout', methods=['POST'])
+    39	def logout():
+    40	    form = EmptyForm()
+    41	    if form.validate_on_submit():
+    42	        logout_user()
+    43	    return redirect(url_for(MAIN_INDEX_ENDPOINT))
+    44	
+    45	
+    46	@bp.route('/register', methods=['GET', 'POST'])
+    47	def register():
+    48	    if current_user.is_authenticated:

@@ -1,0 +1,27 @@
+Source: VS Code/SonarQube for IDE Problems integration queried for app/.
+Query date: 2026-12-13 UTC.
+The returned payload does not expose rule IDs, severities, extension version,
+or screenshots; rule IDs below are correlated only where supplied by the lab
+or prior evidence.
+
+app/api/users.py:46
+  @csrf.exempt
+  Make sure disabling CSRF protection is safe here.
+
+app/api/users.py:66
+  @csrf.exempt
+  Make sure disabling CSRF protection is safe here.
+
+app/api/tokens.py:7
+  @csrf.exempt
+  Make sure disabling CSRF protection is safe here.
+
+app/api/tokens.py:16
+  @csrf.exempt
+  Make sure disabling CSRF protection is safe here.
+
+app/models.py:141
+  digest = md5(self.email.lower().encode('utf-8')).hexdigest()
+  Make sure that hashing data is safe here.
+
+No S1192 message was returned by this query.

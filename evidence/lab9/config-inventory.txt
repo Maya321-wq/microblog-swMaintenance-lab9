@@ -1,0 +1,3 @@
+./config.py
+./evidence/stage3/sonarlint-availability.txt
+./reports/stage3-sonarlint-report.md
