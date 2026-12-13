@@ -17,7 +17,27 @@ pipeline {
             steps {
                 sh '''
                     python3 -m venv .ci-venv
-                    .ci-venv/bin/pip install -r requirements.txt pytest pysonar
+                    .ci-venv/bin/pip install --upgrade pip
+                    .ci-venv/bin/pip install \
+                        flask \
+                        flask-sqlalchemy \
+                        flask-migrate \
+                        flask-login \
+                        flask-mail \
+                        flask-moment \
+                        flask-babel \
+                        flask-wtf \
+                        flask-httpauth \
+                        email-validator \
+                        pyjwt \
+                        python-dotenv \
+                        requests \
+                        elasticsearch \
+                        langdetect \
+                        redis \
+                        rq \
+                        pytest \
+                        pysonar
                 '''
             }
         }
