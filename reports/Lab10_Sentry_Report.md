@@ -1,7 +1,7 @@
 # SWAPD451 – Lab 10: Runtime Monitoring & Issue Tracking with Sentry
 
 **Project:** Flask Microblog (continued from Lab 9)
-**GitHub repository:** https://github.com/Maya321-wq/microblog-swMaintenance-lab9 (branch `part12-demo`)
+**GitHub repository:** https://github.com/Maya321-wq/microblog-swMaintenance-lab9 (branch `lab10`: https://github.com/Maya321-wq/microblog-swMaintenance-lab9/tree/lab10)
 **GitHub Codespace:** https://special-trout-7vpjp9x9vr5qhrjrp.github.dev (working directory `/workspaces/microblog-swMaintenance-lab9`)
 **Environment:** GitHub Codespaces · Python 3.12.16 · Flask 3.0.0 · SQLAlchemy 2.0.23 · sentry-sdk 3.1.0
 **Sentry project:** `microblog-lab10` (platform: Python → Flask; issue prefix `MICROBLOG-LAB10`)
