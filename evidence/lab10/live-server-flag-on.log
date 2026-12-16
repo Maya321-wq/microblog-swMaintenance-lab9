@@ -1,0 +1,88 @@
+[2026-12-16 20:11:12,367] INFO in __init__: Microblog startup
+ * Serving Flask app 'microblog.py'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5055
+Press CTRL+C to quit
+127.0.0.1 - - [16/Dec/2026 20:11:12] "GET /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 20:11:12] "GET /auth/login HTTP/1.1" 200 -
+[2026-12-16 20:11:12,866] ERROR in app: Exception on /sentry-debug [GET]
+Traceback (most recent call last):
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 1455, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 869, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 867, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 852, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/app/lab10.py", line 39, in trigger_error
+    division_by_zero = 1 / 0
+                       ~~^~~
+ZeroDivisionError: division by zero
+127.0.0.1 - - [16/Dec/2026 20:11:12] "GET /sentry-debug HTTP/1.1" 500 -
+[2026-12-16 20:11:12,875] ERROR in app: Exception on /lab10/missing-field [GET]
+Traceback (most recent call last):
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 1455, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 869, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 867, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 852, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/app/lab10.py", line 47, in missing_field
+    username = submitted['username']  # defect: no check for missing input
+               ~~~~~~~~~^^^^^^^^^^^^
+KeyError: 'username'
+127.0.0.1 - - [16/Dec/2026 20:11:12] "GET /lab10/missing-field HTTP/1.1" 500 -
+127.0.0.1 - - [16/Dec/2026 20:11:12] "GET /lab10/missing-field?username=alice HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 20:11:12] "GET /lab10/missing-field-fixed HTTP/1.1" 400 -
+127.0.0.1 - - [16/Dec/2026 20:11:12] "GET /lab10/integrity-error HTTP/1.1" 409 -
+[2026-12-16 20:11:12,961] ERROR in app: Exception on /lab10/custom-error [GET]
+Traceback (most recent call last):
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 1455, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 869, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 867, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 852, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/app/lab10.py", line 91, in custom_error
+    raise Lab10CustomError(
+app.lab10.Lab10CustomError: Lab 10 custom exception: simulated business-rule violation
+127.0.0.1 - - [16/Dec/2026 20:11:12] "GET /lab10/custom-error HTTP/1.1" 500 -
+[2026-12-16 20:11:12,972] ERROR in app: Exception on /lab10/post/999999 [GET]
+Traceback (most recent call last):
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 1455, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 869, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 867, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 852, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/app/lab10.py", line 103, in post_detail
+    return {'id': post.id, 'body': post.body}  # defect: post may be None
+                  ^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'id'
+127.0.0.1 - - [16/Dec/2026 20:11:12] "GET /lab10/post/999999 HTTP/1.1" 500 -
+127.0.0.1 - - [16/Dec/2026 20:11:12] "GET /lab10/post-fixed/999999 HTTP/1.1" 404 -
+127.0.0.1 - - [16/Dec/2026 20:11:12] "GET /no-such-page HTTP/1.1" 404 -

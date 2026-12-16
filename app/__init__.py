@@ -13,6 +13,7 @@ from elasticsearch import Elasticsearch
 from redis import Redis
 import rq
 from config import Config
+from app.monitoring import init_sentry, register_request_context
 
 
 def get_locale():
@@ -72,6 +73,8 @@ def create_app(config_class=Config):
     """Create and configure the Flask application instance."""
     app = Flask(__name__)
     app.config.from_object(config_class)
+    init_sentry(app)
+    register_request_context(app)
 
     db.init_app(app)
     migrate.init_app(app, db)
@@ -100,6 +103,11 @@ def create_app(config_class=Config):
 
     from app.api import bp as api_bp
     app.register_blueprint(api_bp, url_prefix='/api')
+
+    if app.config.get('LAB10_ENABLE_TEST_ROUTES') and \
+            app.config.get('SENTRY_ENVIRONMENT') != 'production':
+        from app.lab10 import bp as lab10_bp
+        app.register_blueprint(lab10_bp)
 
     _configure_logging(app)
 

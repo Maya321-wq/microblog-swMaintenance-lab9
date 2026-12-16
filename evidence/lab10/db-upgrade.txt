@@ -1,0 +1,12 @@
+[2026-12-16 20:11:11,315] DEBUG in monitoring: Sentry disabled: SENTRY_DSN is not configured
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> e517276bb1c2, users table
+INFO  [alembic.runtime.migration] Running upgrade e517276bb1c2 -> 780739b227a7, posts table
+INFO  [alembic.runtime.migration] Running upgrade 780739b227a7 -> 37f06a334dbf, new fields in user model
+INFO  [alembic.runtime.migration] Running upgrade 37f06a334dbf -> ae346256b650, followers
+INFO  [alembic.runtime.migration] Running upgrade ae346256b650 -> 2b017edaa91f, add language to posts
+INFO  [alembic.runtime.migration] Running upgrade 2b017edaa91f -> d049de007ccf, private messages
+INFO  [alembic.runtime.migration] Running upgrade d049de007ccf -> f7ac3d27bb1d, notifications
+INFO  [alembic.runtime.migration] Running upgrade f7ac3d27bb1d -> c81bac34faab, tasks
+INFO  [alembic.runtime.migration] Running upgrade c81bac34faab -> 834b1a697901, user tokens

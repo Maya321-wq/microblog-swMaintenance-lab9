@@ -1,0 +1,159 @@
+# Lab 10 - events produced by sentry-sdk 3.1.0 through the real Flask app
+# Captured with an IN-MEMORY transport: these events were NOT sent to sentry.io.
+# They show exactly what the SDK builds for each scenario; dashboard delivery
+# must be confirmed separately (screenshots S3-S6).
+
+==============================================================================
+Scenario 1 - ZeroDivisionError (debug route)
+  GET /sentry-debug -> HTTP 500; events produced: 1
+  exception     : ZeroDivisionError: division by zero
+  mechanism     : flask (handled=False)
+  top in-app frames (most recent last):
+     app.lab10.trigger_error  line 39: division_by_zero = 1 / 0
+  level         : error
+  request       : GET http://localhost/sentry-debug
+  transaction   : /sentry-debug
+  user          : {'id': 'anonymous'}
+  environment   : lab   release: microblog@v1.0-lab10
+  tags          : {}
+  breadcrumbs   :
+     [info] navigation: Accessing /sentry-debug
+  privacy check : password in event=False, username in event=False, request body captured=False
+==============================================================================
+Scenario 2 - KeyError from a missing required field
+  GET /lab10/missing-field -> HTTP 500; events produced: 1
+  exception     : KeyError: 'username'
+  mechanism     : flask (handled=False)
+  top in-app frames (most recent last):
+     app.lab10.missing_field  line 47: username = submitted['username']  # defect: no check for missing input
+  level         : error
+  request       : GET http://localhost/lab10/missing-field
+  transaction   : /lab10/missing-field
+  user          : {'id': 'anonymous'}
+  environment   : lab   release: microblog@v1.0-lab10
+  tags          : {}
+  breadcrumbs   :
+     [info] navigation: Accessing /lab10/missing-field
+  privacy check : password in event=False, username in event=False, request body captured=False
+==============================================================================
+Scenario 2 (fixed) - validated input, warning message instead of crash
+  GET /lab10/missing-field-fixed -> HTTP 400; events produced: 1
+  message       : Lab 10: request with missing username field
+  level         : warning
+  request       : GET http://localhost/lab10/missing-field-fixed
+  transaction   : /lab10/missing-field-fixed
+  user          : {'id': 'anonymous'}
+  environment   : lab   release: microblog@v1.0-lab10
+  tags          : {'version': 'v1.0-lab10', 'environment': 'lab', 'event_type': 'missing_field', 'route': 'lab10.missing_field_fixed'}
+  breadcrumbs   :
+     [info] navigation: Accessing /lab10/missing-field-fixed
+  privacy check : password in event=False, username in event=False, request body captured=False
+==============================================================================
+Scenario 3 - SQLAlchemy IntegrityError (UNIQUE user.username), rolled back
+  GET /lab10/integrity-error -> HTTP 409; events produced: 1
+  exception     : IntegrityError: (sqlite3.IntegrityError) UNIQUE constraint failed: user.username
+[SQL: INSERT INTO user (username, email, password_hash, about_me, last_seen, last_message_read_time, token, token_expiration) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id]
+[parameters: ('lab10-duplicate-user', 'lab10-second@example.invalid', None, None, '2026-12-16 20:11:51.793061', None, None, None)]
+(Background on this error at: https://sqlalche.me/e/20/gkpj)
+  mechanism     : generic (handled=True)
+  top in-app frames (most recent last):
+     app.lab10.integrity_error  line 79: db.session.flush()
+  level         : error
+  request       : GET http://localhost/lab10/integrity-error
+  transaction   : /lab10/integrity-error
+  user          : {'id': 'anonymous'}
+  environment   : lab   release: microblog@v1.0-lab10
+  tags          : {}
+  breadcrumbs   :
+     [info] navigation: Accessing /lab10/integrity-error
+     [info] lab10: Inserting two users with the same username
+     [info] query: INSERT INTO user (username, email, password_hash, about_me, last_seen, last_message_read_t
+     [info] query: INSERT INTO user (username, email, password_hash, about_me, last_seen, last_message_read_t
+  privacy check : password in event=False, username in event=False, request body captured=False
+==============================================================================
+Scenario 4 - custom application exception
+  GET /lab10/custom-error -> HTTP 500; events produced: 1
+  exception     : Lab10CustomError: Lab 10 custom exception: simulated business-rule violation
+  mechanism     : flask (handled=False)
+  top in-app frames (most recent last):
+     app.lab10.custom_error  line 91: raise Lab10CustomError(
+  level         : error
+  request       : GET http://localhost/lab10/custom-error
+  transaction   : /lab10/custom-error
+  user          : {'id': 'anonymous'}
+  environment   : lab   release: microblog@v1.0-lab10
+  tags          : {}
+  breadcrumbs   :
+     [info] navigation: Accessing /lab10/custom-error
+  privacy check : password in event=False, username in event=False, request body captured=False
+==============================================================================
+Scenario 5 - missing resource used without a None check
+  GET /lab10/post/999999 -> HTTP 500; events produced: 1
+  exception     : AttributeError: 'NoneType' object has no attribute 'id'
+  mechanism     : flask (handled=False)
+  top in-app frames (most recent last):
+     app.lab10.post_detail  line 103: return {'id': post.id, 'body': post.body}  # defect: post may be None
+  level         : error
+  request       : GET http://localhost/lab10/post/999999
+  transaction   : /lab10/post/<int:post_id>
+  user          : {'id': 'anonymous'}
+  environment   : lab   release: microblog@v1.0-lab10
+  tags          : {}
+  breadcrumbs   :
+     [info] navigation: Accessing /lab10/post/999999
+     [info] query: SELECT post.id AS post_id, post.body AS post_body, post.timestamp AS post_timestamp, post.
+     [info] lab10: Looked up post 999999
+  privacy check : password in event=False, username in event=False, request body captured=False
+==============================================================================
+Scenario 5 (fixed) - missing resource returns 404 (no event expected)
+  GET /lab10/post-fixed/999999 -> HTTP 404; events produced: 0
+==============================================================================
+Custom event 1 - invalid login (warning)
+  POST /auth/login -> HTTP 302; events produced: 1
+  message       : Custom event: user attempted invalid login
+  level         : warning
+  request       : POST http://localhost/auth/login
+  transaction   : /auth/login
+  user          : {'id': 'anonymous'}
+  environment   : lab   release: microblog@v1.0-lab10
+  tags          : {'version': 'v1.0-lab10', 'environment': 'lab', 'event_type': 'invalid_login', 'flow': 'auth.login'}
+  breadcrumbs   :
+     [info] navigation: Accessing /auth/login
+     [info] query: SELECT user.id, user.username, user.email, user.password_hash, user.about_me, user.last_se
+  privacy check : password in event=False, username in event=False, request body captured=False
+==============================================================================
+Custom event 2 - suspicious page parameter (info), logged-in user
+  GET /explore?page=-1 -> HTTP 200; events produced: 1
+  message       : Custom event: suspicious page parameter
+  level         : info
+  request       : GET http://localhost/explore
+  transaction   : /explore
+  user          : {'id': '1'}
+  environment   : lab   release: microblog@v1.0-lab10
+  tags          : {'version': 'v1.0-lab10', 'environment': 'lab', 'event_type': 'suspicious_parameter', 'flow': 'main.explore', 'parameter': 'page'}
+  breadcrumbs   :
+     [info] navigation: Accessing /explore
+     [info] query: UPDATE user SET last_seen=? WHERE user.id = ?
+  privacy check : password in event=False, username in event=False, request body captured=False
+==============================================================================
+Breadcrumb/user context - error while logged in
+  GET /sentry-debug -> HTTP 500; events produced: 1
+  exception     : ZeroDivisionError: division by zero
+  mechanism     : flask (handled=False)
+  top in-app frames (most recent last):
+     app.lab10.trigger_error  line 39: division_by_zero = 1 / 0
+  level         : error
+  request       : GET http://localhost/sentry-debug
+  transaction   : /sentry-debug
+  user          : {'id': '1'}
+  environment   : lab   release: microblog@v1.0-lab10
+  tags          : {}
+  breadcrumbs   :
+     [info] navigation: Accessing /sentry-debug
+     [info] query: UPDATE user SET last_seen=? WHERE user.id = ?
+  privacy check : password in event=False, username in event=False, request body captured=False
+==============================================================================
+Fixed real-app defect - /translate with missing keys now returns 400
+  POST /translate -> HTTP 400; events produced: 0
+==============================================================================
+Total events produced: 9

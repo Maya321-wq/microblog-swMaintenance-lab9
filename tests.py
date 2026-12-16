@@ -13,6 +13,7 @@ class TestConfig(Config):
     TESTING = True
     SQLALCHEMY_DATABASE_URI = 'sqlite://'
     ELASTICSEARCH_URL = None
+    SENTRY_DSN = None  # never send test events to a real Sentry project
 
 
 class UserModelCase(unittest.TestCase):

@@ -1,0 +1,201 @@
+{
+  "run_at_utc": "2026-12-16T21:07:01+00:00",
+  "results": [
+    {
+      "id": "E1",
+      "label": "ZeroDivisionError",
+      "request": "GET /sentry-debug",
+      "http_status": 500,
+      "events": [
+        {
+          "event_id": "6038fcdac0b84769aad4a4ae0f8e2715",
+          "timestamp": "2026-12-16 21:07:00.569558+00:00",
+          "level": "error",
+          "exception_type": "ZeroDivisionError",
+          "exception_value": "division by zero",
+          "message": null,
+          "url": null,
+          "method": null,
+          "user": {
+            "id": "anonymous"
+          },
+          "tags": {},
+          "delivery": "HTTP 200"
+        }
+      ]
+    },
+    {
+      "id": "E2",
+      "label": "KeyError (missing field)",
+      "request": "GET /lab10/missing-field",
+      "http_status": 500,
+      "events": [
+        {
+          "event_id": "82f168a7c2b1450f912650931208999b",
+          "timestamp": "2026-12-16 21:07:00.875028+00:00",
+          "level": "error",
+          "exception_type": "KeyError",
+          "exception_value": "'username'",
+          "message": null,
+          "url": null,
+          "method": null,
+          "user": {
+            "id": "anonymous"
+          },
+          "tags": {},
+          "delivery": "HTTP 200"
+        }
+      ]
+    },
+    {
+      "id": "E3",
+      "label": "IntegrityError (rolled back)",
+      "request": "GET /lab10/integrity-error",
+      "http_status": 409,
+      "events": [
+        {
+          "event_id": "8ffb8e671efa407c8fb723c68c60ccba",
+          "timestamp": "2026-12-16 21:07:00.919549+00:00",
+          "level": "error",
+          "exception_type": "IntegrityError",
+          "exception_value": "(sqlite3.IntegrityError) UNIQUE constraint failed: user.username\n[SQL: INSERT INTO user (username, email, password_hash, about_me, last_seen, last_message_read_time, token, token_expiration) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id]\n[parameters: ('lab10-duplicate-user', 'lab10-second@example.invalid', None, None, '2026-12-16 21:07:00.909800', None, None, None)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj)",
+          "message": null,
+          "url": null,
+          "method": null,
+          "user": {
+            "id": "anonymous"
+          },
+          "tags": {},
+          "delivery": "HTTP 200"
+        }
+      ]
+    },
+    {
+      "id": "E4",
+      "label": "Lab10CustomError",
+      "request": "GET /lab10/custom-error",
+      "http_status": 500,
+      "events": [
+        {
+          "event_id": "9cd07c77750946dd9e612dbc222ce215",
+          "timestamp": "2026-12-16 21:07:00.955840+00:00",
+          "level": "error",
+          "exception_type": "Lab10CustomError",
+          "exception_value": "Lab 10 custom exception: simulated business-rule violation",
+          "message": null,
+          "url": null,
+          "method": null,
+          "user": {
+            "id": "anonymous"
+          },
+          "tags": {},
+          "delivery": "HTTP 200"
+        }
+      ]
+    },
+    {
+      "id": "E5",
+      "label": "AttributeError (missing post)",
+      "request": "GET /lab10/post/999999",
+      "http_status": 500,
+      "events": [
+        {
+          "event_id": "0ef5aced95614b1d948334bb03b04e07",
+          "timestamp": "2026-12-16 21:07:00.993187+00:00",
+          "level": "error",
+          "exception_type": "AttributeError",
+          "exception_value": "'NoneType' object has no attribute 'id'",
+          "message": null,
+          "url": null,
+          "method": null,
+          "user": {
+            "id": "anonymous"
+          },
+          "tags": {},
+          "delivery": "HTTP 200"
+        }
+      ]
+    },
+    {
+      "id": "C1",
+      "label": "Custom event: invalid login",
+      "request": "POST /auth/login",
+      "http_status": 302,
+      "events": [
+        {
+          "event_id": "b9a0f5c5d0c14e71b4361ac94dccd8cd",
+          "timestamp": "2026-12-16 21:07:01.155116+00:00",
+          "level": "warning",
+          "exception_type": null,
+          "exception_value": null,
+          "message": "Custom event: user attempted invalid login",
+          "url": null,
+          "method": null,
+          "user": {
+            "id": "anonymous"
+          },
+          "tags": {
+            "version": "v1.0-lab10",
+            "environment": "lab",
+            "event_type": "invalid_login",
+            "flow": "auth.login"
+          },
+          "delivery": "HTTP 200"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "label": "Custom event: suspicious page parameter",
+      "request": "GET /explore?page=-1",
+      "http_status": 200,
+      "events": [
+        {
+          "event_id": "0f87b1f816b144e89f53d47772dbb469",
+          "timestamp": "2026-12-16 21:07:01.310794+00:00",
+          "level": "info",
+          "exception_type": null,
+          "exception_value": null,
+          "message": "Custom event: suspicious page parameter",
+          "url": null,
+          "method": null,
+          "user": {
+            "id": "1"
+          },
+          "tags": {
+            "version": "v1.0-lab10",
+            "environment": "lab",
+            "event_type": "suspicious_parameter",
+            "flow": "main.explore",
+            "parameter": "page"
+          },
+          "delivery": "HTTP 200"
+        }
+      ]
+    },
+    {
+      "id": "B1",
+      "label": "Breadcrumbs + user context (logged in)",
+      "request": "GET /lab10/post/999999",
+      "http_status": 500,
+      "events": [
+        {
+          "event_id": "d53b25d9fde842d19d9977cd8e923589",
+          "timestamp": "2026-12-16 21:07:01.354798+00:00",
+          "level": "error",
+          "exception_type": "AttributeError",
+          "exception_value": "'NoneType' object has no attribute 'id'",
+          "message": null,
+          "url": null,
+          "method": null,
+          "user": {
+            "id": "1"
+          },
+          "tags": {},
+          "delivery": "HTTP 200"
+        }
+      ]
+    }
+  ],
+  "duplicate_rows_after_integrity_error": 0
+}

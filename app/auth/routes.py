@@ -10,6 +10,7 @@ from app.auth.forms import LoginForm, RegistrationForm, \
 from app.main.forms import EmptyForm
 from app.models import User
 from app.auth.email import send_password_reset_email
+from app.monitoring import capture_custom_event
 
 
 AUTH_LOGIN_ENDPOINT = 'auth.login'
@@ -25,6 +26,10 @@ def login():
         user = db.session.scalar(
             sa.select(User).where(User.username == form.username.data))
         if user is None or not user.check_password(form.password.data):
+            # Lab 10 custom event; no username or password is recorded.
+            capture_custom_event(
+                'Custom event: user attempted invalid login', 'warning',
+                'invalid_login', flow='auth.login')
             flash(_('Invalid username or password'))
             return redirect(url_for(AUTH_LOGIN_ENDPOINT))
         login_user(user, remember=form.remember_me.data)

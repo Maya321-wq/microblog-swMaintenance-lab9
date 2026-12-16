@@ -1,0 +1,39 @@
+# Reproduction of the /translate missing-key defect on the UNMODIFIED code
+# (run before any Lab 10 source change; git diff --stat app/ is empty below)
+$ git diff --stat -- app/ config.py
+(end of diff stat)
+
+[2026-12-16 20:04:26,620] ERROR in app: Exception on /translate [POST]
+Traceback (most recent call last):
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 1455, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 869, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 867, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask/app.py", line 852, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages/flask_login/utils.py", line 290, in decorated_view
+    return current_app.ensure_sync(func)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/microblog-swMaintenance-lab9/app/main/routes.py", line 167, in translate_text
+    data['source_language'],
+    ~~~~^^^^^^^^^^^^^^^^^^^
+KeyError: 'source_language'
+POST /translate  json={'text': 'Hello'}  (source_language/dest_language missing)
+HTTP status: 500
+Captured event exception: KeyError - 'source_language'
+Top frame: app.main.routes translate_text line 167
+Request: POST http://localhost/translate
+Events captured by in-memory transport: 1
+
+# Did the Lab 9 static-analysis outputs report anything for translate_text (app/main/routes.py lines 162-168)?
+--- evidence/lab9/final-completion-flake8.txt
+no findings on lines 162-168
+--- evidence/lab9/final-completion-pylint.txt
+111:app/main/routes.py:164:0: C0116: Missing function or method docstring (missing-function-docstring)
+125:    F 164:0 translate_text - A (1)

@@ -1,0 +1,10 @@
+$ source .venv/bin/activate
+$ pip install --upgrade sentry-sdk
+Collecting sentry-sdk
+  Downloading sentry_sdk-3.1.0-py3-none-any.whl.metadata (8.0 kB)
+Requirement already satisfied: urllib3>=1.26.11 in ./.venv/lib/python3.12/site-packages (from sentry-sdk) (2.1.0)
+Requirement already satisfied: certifi in ./.venv/lib/python3.12/site-packages (from sentry-sdk) (2023.11.17)
+Downloading sentry_sdk-3.1.0-py3-none-any.whl (482 kB)
+Installing collected packages: sentry-sdk
+Successfully installed sentry-sdk-3.1.0
+EXIT_CODE=0

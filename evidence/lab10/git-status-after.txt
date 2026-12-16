@@ -1,0 +1,39 @@
+$ git status --short
+ M .gitignore
+ M app/__init__.py
+ M app/auth/routes.py
+ M app/main/routes.py
+ M config.py
+ M evidence/lab9/part12-demo/fix.patch
+ M evidence/lab9/part12-demo/smell.patch
+ M reports/lab9-final-report.docx
+ M reports/lab9-final-report.md
+ M requirements.txt
+ M scripts/build_report.py
+ M tests.py
+?? app/lab10.py
+?? app/monitoring.py
+?? evidence/lab10/
+?? pytest.ini
+?? reports/Lab10_Sentry_Report.docx
+?? reports/Lab10_Sentry_Report.md
+?? reports/Lab10_Sentry_Report.pdf
+?? scripts/build_lab10_report.py
+?? scripts/finish_lab9.sh
+?? scripts/lab10_live_check.py
+?? test_lab10_sentry.py
+
+$ git diff --stat
+ .gitignore                            |   3 ++
+ app/__init__.py                       |   8 ++++
+ app/auth/routes.py                    |   5 +++
+ app/main/routes.py                    |  19 ++++++++-
+ config.py                             |  15 ++++++++
+ evidence/lab9/part12-demo/fix.patch   |   2 +-
+ evidence/lab9/part12-demo/smell.patch |   2 +-
+ reports/lab9-final-report.docx        | Bin 42453 -> 42453 bytes
+ reports/lab9-final-report.md          |  21 ++++++++++
+ requirements.txt                      |   1 +
+ scripts/build_report.py               |  70 +++++++++++++++++++++++++++++++++-
+ tests.py                              |   1 +
+ 12 files changed, 142 insertions(+), 5 deletions(-)

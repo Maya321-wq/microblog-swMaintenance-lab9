@@ -1,0 +1,47 @@
+$ pytest -v
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /workspaces/microblog-swMaintenance-lab9/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspaces/microblog-swMaintenance-lab9
+configfile: pytest.ini
+testpaths: tests.py, test_lab10_sentry.py
+plugins: platformdirs-4.14.10
+collecting ... collected 33 items
+
+tests.py::UserModelCase::test_avatar PASSED                              [  3%]
+tests.py::UserModelCase::test_follow PASSED                              [  6%]
+tests.py::UserModelCase::test_follow_posts PASSED                        [  9%]
+tests.py::UserModelCase::test_password_hashing PASSED                    [ 12%]
+tests.py::SecurityRouteCase::test_api_user_creation_remains_stateless PASSED [ 15%]
+tests.py::SecurityRouteCase::test_browser_post_with_csrf_token_succeeds PASSED [ 18%]
+tests.py::SecurityRouteCase::test_browser_post_without_csrf_token_is_rejected PASSED [ 21%]
+tests.py::SecurityRouteCase::test_get_logout_is_not_accepted PASSED      [ 24%]
+tests.py::SecurityRouteCase::test_logout_with_csrf_token_ends_session PASSED [ 27%]
+tests.py::SecurityRouteCase::test_logout_without_csrf_token_is_rejected PASSED [ 30%]
+tests.py::SecurityRouteCase::test_search_get_does_not_require_csrf_token PASSED [ 33%]
+tests.py::SecurityRouteCase::test_token_authenticated_api_remains_available PASSED [ 36%]
+tests.py::SecurityRouteCase::test_translation_requires_and_accepts_csrf_token PASSED [ 39%]
+test_lab10_sentry.py::SentryDisabledCase::test_app_starts_without_dsn PASSED [ 42%]
+test_lab10_sentry.py::SentryDisabledCase::test_lab_routes_disabled_by_default 
+test_lab10_sentry.py::SentryDisabledCase::test_lab_routes_disabled_by_default PASSED [ 45%]
+test_lab10_sentry.py::ProductionGuardCase::test_lab_routes_never_registered_in_production PASSED [ 48%]
+test_lab10_sentry.py::SentryInitCase::test_repeated_factory_call_does_not_reinitialise PASSED [ 51%]
+test_lab10_sentry.py::SentryInitCase::test_sentry_initialised_with_lab_options PASSED [ 54%]
+test_lab10_sentry.py::RuntimeErrorScenarioCase::test_1_sentry_debug_zero_division PASSED [ 57%]
+test_lab10_sentry.py::RuntimeErrorScenarioCase::test_2_fixed_missing_field_returns_400_and_warning PASSED [ 60%]
+test_lab10_sentry.py::RuntimeErrorScenarioCase::test_2_missing_form_field_key_error PASSED [ 63%]
+test_lab10_sentry.py::RuntimeErrorScenarioCase::test_3_integrity_error_is_captured_and_rolled_back PASSED [ 66%]
+test_lab10_sentry.py::RuntimeErrorScenarioCase::test_4_custom_application_exception PASSED [ 69%]
+test_lab10_sentry.py::RuntimeErrorScenarioCase::test_5_fixed_missing_resource_is_plain_404 PASSED [ 72%]
+test_lab10_sentry.py::RuntimeErrorScenarioCase::test_5_missing_resource_attribute_error PASSED [ 75%]
+test_lab10_sentry.py::BreadcrumbAndUserContextCase::test_authenticated_user_id_is_attached PASSED [ 78%]
+test_lab10_sentry.py::BreadcrumbAndUserContextCase::test_navigation_breadcrumb_and_anonymous_user PASSED [ 81%]
+test_lab10_sentry.py::CustomEventCase::test_custom_tags_do_not_leak_into_later_events PASSED [ 84%]
+test_lab10_sentry.py::CustomEventCase::test_invalid_login_warning_event_with_tags PASSED [ 87%]
+test_lab10_sentry.py::CustomEventCase::test_successful_login_sends_no_event PASSED [ 90%]
+test_lab10_sentry.py::CustomEventCase::test_suspicious_page_parameter_info_event PASSED [ 93%]
+test_lab10_sentry.py::CustomEventCase::test_valid_page_parameter_sends_no_event PASSED [ 96%]
+test_lab10_sentry.py::TranslateFixCase::test_translate_missing_keys_returns_400_not_500 PASSED [100%]
+
+==================== 33 passed, 5 subtests passed in 6.73s =====================
+EXIT_CODE=0

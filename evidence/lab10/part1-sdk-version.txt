@@ -1,0 +1,30 @@
+$ python -c "import sentry_sdk; print(sentry_sdk.__version__)"
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+AttributeError: module 'sentry_sdk' has no attribute '__version__'
+EXIT_CODE=1
+
+$ pip show sentry-sdk
+Name: sentry-sdk
+Version: 3.1.0
+Summary: Python client for Sentry (https://sentry.io)
+Home-page: https://github.com/getsentry/sentry-python
+Author: Sentry Team and Contributors
+Author-email: hello@sentry.io
+License-Expression: MIT
+Location: /workspaces/microblog-swMaintenance-lab9/.venv/lib/python3.12/site-packages
+Requires: certifi, urllib3
+Required-by: 
+
+$ python -V
+Python 3.12.16
+
+# sentry-sdk 3.x removed the module attribute __version__ used in the lab handout,
+# so the handout command above fails. Supported equivalents:
+$ python -c "import sentry_sdk; print(sentry_sdk.VERSION)"
+3.1.0
+EXIT_CODE=0
+$ python -c "import importlib.metadata as m; print(m.version('sentry-sdk'))"
+3.1.0
+EXIT_CODE=0
+requirements.txt pins: sentry-sdk==3.1.0

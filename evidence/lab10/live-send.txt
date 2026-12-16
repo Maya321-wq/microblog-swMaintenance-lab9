@@ -1,0 +1,49 @@
+# Lab 10 live send - 2026-12-16T21:07:01+00:00 (UTC)
+# "delivery" is the HTTP status Sentry's ingest endpoint returned to the SDK
+# (HTTP 200 = accepted). Processing into issues is confirmed by `verify` or the dashboard.
+
+E1  ZeroDivisionError
+    GET /sentry-debug -> HTTP 500
+    event_id=6038fcdac0b84769aad4a4ae0f8e2715  2026-12-16 21:07:00.569558+00:00  delivery=HTTP 200
+    error: ZeroDivisionError: division by zero
+    user={'id': 'anonymous'}
+E2  KeyError (missing field)
+    GET /lab10/missing-field -> HTTP 500
+    event_id=82f168a7c2b1450f912650931208999b  2026-12-16 21:07:00.875028+00:00  delivery=HTTP 200
+    error: KeyError: 'username'
+    user={'id': 'anonymous'}
+E3  IntegrityError (rolled back)
+    GET /lab10/integrity-error -> HTTP 409
+    event_id=8ffb8e671efa407c8fb723c68c60ccba  2026-12-16 21:07:00.919549+00:00  delivery=HTTP 200
+    error: IntegrityError: (sqlite3.IntegrityError) UNIQUE constraint failed: user.username
+    user={'id': 'anonymous'}
+E4  Lab10CustomError
+    GET /lab10/custom-error -> HTTP 500
+    event_id=9cd07c77750946dd9e612dbc222ce215  2026-12-16 21:07:00.955840+00:00  delivery=HTTP 200
+    error: Lab10CustomError: Lab 10 custom exception: simulated business-rule violation
+    user={'id': 'anonymous'}
+E5  AttributeError (missing post)
+    GET /lab10/post/999999 -> HTTP 500
+    event_id=0ef5aced95614b1d948334bb03b04e07  2026-12-16 21:07:00.993187+00:00  delivery=HTTP 200
+    error: AttributeError: 'NoneType' object has no attribute 'id'
+    user={'id': 'anonymous'}
+C1  Custom event: invalid login
+    POST /auth/login -> HTTP 302
+    event_id=b9a0f5c5d0c14e71b4361ac94dccd8cd  2026-12-16 21:07:01.155116+00:00  delivery=HTTP 200
+    warning: Custom event: user attempted invalid login
+    tags={'version': 'v1.0-lab10', 'environment': 'lab', 'event_type': 'invalid_login', 'flow': 'auth.login'}
+    user={'id': 'anonymous'}
+C2  Custom event: suspicious page parameter
+    GET /explore?page=-1 -> HTTP 200
+    event_id=0f87b1f816b144e89f53d47772dbb469  2026-12-16 21:07:01.310794+00:00  delivery=HTTP 200
+    info: Custom event: suspicious page parameter
+    tags={'version': 'v1.0-lab10', 'environment': 'lab', 'event_type': 'suspicious_parameter', 'flow': 'main.explore', 'parameter': 'page'}
+    user={'id': '1'}
+B1  Breadcrumbs + user context (logged in)
+    GET /lab10/post/999999 -> HTTP 500
+    event_id=d53b25d9fde842d19d9977cd8e923589  2026-12-16 21:07:01.354798+00:00  delivery=HTTP 200
+    error: AttributeError: 'NoneType' object has no attribute 'id'
+    user={'id': '1'}
+
+Duplicate lab rows after IntegrityError: 0
+Events not accepted with HTTP 200: 0

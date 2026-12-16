@@ -36,5 +36,8 @@ nosetests.xml
 .pydevproject
 
 venv
+.venv
+.env
+.env.local
 app.db
 microblog.log*

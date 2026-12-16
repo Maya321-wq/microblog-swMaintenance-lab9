@@ -1,0 +1,7 @@
+ M evidence/lab9/part12-demo/fix.patch
+ M evidence/lab9/part12-demo/smell.patch
+ M reports/lab9-final-report.docx
+ M reports/lab9-final-report.md
+ M scripts/build_report.py
+?? evidence/lab10/
+?? scripts/finish_lab9.sh

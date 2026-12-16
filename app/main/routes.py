@@ -11,6 +11,7 @@ from app.main.forms import EditProfileForm, EmptyForm, PostForm, SearchForm, \
 from app.models import User, Post, Message, Notification
 from app.translate import translate
 from app.main import bp
+from app.monitoring import capture_custom_event
 
 
 MAIN_EXPLORE_ENDPOINT = 'main.explore'
@@ -57,9 +58,20 @@ def index():
                            prev_url=prev_url)
 
 
+def _report_suspicious_page_param():
+    """Lab 10 custom event: report a non-numeric or out-of-range page."""
+    raw_page = request.args.get('page')
+    if raw_page is None or (raw_page.isdigit() and int(raw_page) >= 1):
+        return
+    capture_custom_event(
+        'Custom event: suspicious page parameter', 'info',
+        'suspicious_parameter', flow='main.explore', parameter='page')
+
+
 @bp.route('/explore')
 @login_required
 def explore():
+    _report_suspicious_page_param()
     page = request.args.get('page', 1, type=int)
     query = sa.select(Post).order_by(Post.timestamp.desc())
     posts = db.paginate(query, page=page,
@@ -162,7 +174,12 @@ def unfollow(username):
 @bp.route('/translate', methods=['POST'])
 @login_required
 def translate_text():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
+    required = ('text', 'source_language', 'dest_language')
+    if not all(isinstance(data.get(key), str) for key in required):
+        # Lab 10 fix: missing JSON keys used to raise KeyError (HTTP 500).
+        return {'error': 'text, source_language and dest_language '
+                         'are required'}, 400
     return {'text': translate(data['text'],
                               data['source_language'],
                               data['dest_language'])}

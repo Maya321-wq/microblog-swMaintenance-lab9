@@ -1,0 +1,31 @@
+# Live Flask dev server, SENTRY_DSN NOT set, LAB10_ENABLE_TEST_ROUTES=1
+# (verifies the app starts and every scenario behaves as designed without Sentry credentials)
+GET /auth/login                      -> HTTP 200
+GET /sentry-debug                    -> HTTP 500
+GET /lab10/missing-field             -> HTTP 500
+GET /lab10/missing-field?username=alice -> HTTP 200
+GET /lab10/missing-field-fixed       -> HTTP 400
+GET /lab10/integrity-error           -> HTTP 409
+GET /lab10/custom-error              -> HTTP 500
+GET /lab10/post/999999               -> HTTP 500
+GET /lab10/post-fixed/999999         -> HTTP 404
+GET /no-such-page                    -> HTTP 404
+
+Users named lab10-duplicate-user in app.db after the IntegrityError route (expect 0):
+0
+
+Exception lines logged by the server:
+ZeroDivisionError: division by zero
+KeyError: 'username'
+app.lab10.Lab10CustomError: Lab 10 custom exception: simulated business-rule violation
+AttributeError: 'NoneType' object has no attribute 'id'
+
+# Same server with LAB10_ENABLE_TEST_ROUTES unset (lab routes must not exist)
+GET /auth/login                      -> HTTP 200
+GET /sentry-debug                    -> HTTP 404
+GET /lab10/custom-error              -> HTTP 404
+GET /lab10/integrity-error           -> HTTP 404
+
+DSN-like strings in server logs (expect none):
+evidence/lab10/live-server-flag-on.log:0
+evidence/lab10/live-server-flag-off.log:0
